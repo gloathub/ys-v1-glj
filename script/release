@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+version=${1:?Usage: make release VERSION=x.y.z}
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+allow_branch=${YS_GLJ_RELEASE_ALLOW_BRANCH:-}
+dryrun=${YS_GLJ_RELEASE_DRYRUN:-}
+resume=${YS_GLJ_RELEASE_RESUME:-}
+
+run() {
+  printf '+'
+  printf ' %q' "$@"
+  printf '\n'
+  if [[ ! $dryrun ]]; then
+    "$@"
+  fi
+}
+
+publish() {
+  local commit=${1:-HEAD}
+  run git push --atomic origin "$commit:main" "refs/tags/$tag"
+  if [[ $dryrun ]]; then
+    echo "Dry run: would release $tag"
+  else
+    echo "Released $tag"
+  fi
+}
+
+cd "$root"
+
+if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "release: VERSION must be x.y.z without a v prefix" >&2
+  exit 1
+fi
+
+if [[ $(git branch --show-current) != main && ! $allow_branch ]]; then
+  echo "release: releases must be made from the main branch" >&2
+  echo "release: use a=1 to release from the current branch" >&2
+  exit 1
+fi
+
+if [[ ! $resume && -n $(git status --porcelain) ]]; then
+  echo "release: the worktree must be clean" >&2
+  exit 1
+fi
+
+if ! git remote get-url origin >/dev/null 2>&1; then
+  echo "release: the origin remote is not configured" >&2
+  exit 1
+fi
+
+run git fetch --quiet origin \
+  '+refs/heads/main:refs/remotes/origin/main' --tags
+
+if [[ ! $dryrun ]] && ! git merge-base --is-ancestor origin/main HEAD; then
+  echo "release: local main is behind or has diverged from origin/main" >&2
+  exit 1
+fi
+
+tag=v$version
+if [[ $resume ]]; then
+  if [[ $(git cat-file -t "refs/tags/$tag" 2>/dev/null) != tag ]]; then
+    echo "release: resume requires an existing annotated tag $tag" >&2
+    exit 1
+  fi
+  release_commit=$(git rev-parse "$tag^{commit}")
+  if ! git merge-base --is-ancestor "$release_commit" HEAD; then
+    echo "release: $tag must be in the current branch history to resume" >&2
+    exit 1
+  fi
+  if [[ ! $dryrun ]] &&
+    ! git merge-base --is-ancestor origin/main "$release_commit"; then
+    echo "release: tagged release is behind or has diverged from origin/main" >&2
+    exit 1
+  fi
+  current=$(git show "$release_commit:Makefile" |
+    perl -ne 'print $1 if /^VERSION := (.*)/')
+  if [[ $current != "$version" ]]; then
+    echo "release: committed VERSION must be $version to resume" >&2
+    exit 1
+  fi
+  publish "$release_commit"
+  exit 0
+fi
+
+if git rev-parse --verify --quiet "refs/tags/$tag" >/dev/null; then
+  echo "release: tag $tag already exists" >&2
+  exit 1
+fi
+
+current=$(perl -ne 'print $1 if /^VERSION := (.*)/' Makefile)
+if [[ -z $current ]]; then
+  echo "release: Makefile VERSION is missing" >&2
+  exit 1
+fi
+if [[ $current == "$version" ]]; then
+  echo "release: VERSION is already $version" >&2
+  exit 1
+fi
+
+run perl -i -pe "s/^VERSION := .*/VERSION := $version/" Makefile
+
+run make test
+run make check-generated
+run git diff --check
+
+if [[ ! $dryrun && $(git status --short) != ' M Makefile' ]]; then
+  echo "release: validation changed files other than Makefile" >&2
+  git status --short >&2
+  exit 1
+fi
+
+run git add Makefile
+run git commit -m "Release v$version"
+run git tag -a "$tag" -m "Release $tag"
+publish

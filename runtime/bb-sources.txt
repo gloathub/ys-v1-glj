@@ -1,0 +1,28 @@
+# The shared sources bundled into bb/runtime.clj, in dependency order.
+# script/generate appends the ys.vN.* layers and the ys.vN umbrella of
+# every major version the module ships.
+ys/base/global.clj
+ys/base/util.cljc
+ys/base/re.clj
+ys/base/debug.clj
+ys/base/common.cljc
+ys/base/csv.clj
+ys/base/dwim.clj
+ys/base/yaml.clj
+ys/base/ext.clj
+ys/base/http.clj
+ys/base/json.clj
+ys/base/manifest.clj
+ys/base/imports.clj
+ys/base/ys.clj
+ys/base/fs.clj
+ys/base/io.cljc
+ys/base/ipc.cljc
+ys/base/pods.clj
+ys/base/pprint.cljc
+ys/base/std.cljc
+ys/base/clj.clj
+yamlscript/regex.cljc
+ys/base/taptest.clj
+ys/base/layer.cljc
+ys/base.cljc

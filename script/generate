@@ -1,0 +1,265 @@
+#!/usr/bin/env bash
+
+# Regenerate the Go loaders, the shipped source tree and the Babashka
+# bundle from the YAMLScript sources. The module ships the shared ys.base.*
+# standard library plus the ys.vN.* layer namespaces of every major version
+# up to its API version (ys-v0-glj: ys.v0.*; ys-v1-glj: ys.v0.* and
+# ys.v1.*).
+
+set -euo pipefail
+
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+api=${YS_API_VERSION:?YS_API_VERSION is required}
+version=${YS_VERSION:?YS_VERSION is required}
+glj=${GLJ:?GLJ is required}
+glojure_src=${GLOJURE_SRC:?GLOJURE_SRC is required}
+go=${GO:-go}
+perl=${PERL:?PERL is required}
+build=$root/.cache/build
+upstream=$build/upstream
+stage=$build/stage
+glojure_stdlib=$build/glojure-stdlib
+jar=$root/.cache/download/ys.v$api-$version.jar
+
+# shellcheck disable=SC2016
+module=$("$perl" -ne 'print $1 if /^module (\S+)/' "$root/go.mod")
+if [[ $module != */ys-v$api-glj ]]; then
+  echo "generate: go.mod module $module is not for API version $api" >&2
+  exit 1
+fi
+
+# The standard library namespaces that have a ys.vN.X layer over
+# ys.base.X (see ys.base.manifest/layers).
+layers=(
+  clj csv debug dwim ext fs http io ipc json pods pprint std taptest
+  util yaml ys
+)
+
+rm -rf "$build"
+mkdir -p "$upstream" "$stage" "$(dirname "$jar")"
+
+if [[ -n ${YS_SOURCE:-} ]]; then
+  if [[ -d $YS_SOURCE/ys ]]; then
+    mkdir -p "$upstream/ys"
+    cp -R "$YS_SOURCE/ys"/. "$upstream/ys"/
+    mkdir -p "$upstream/yamlscript"
+    cp "$YS_SOURCE/yamlscript/regex.cljc" "$upstream/yamlscript"/
+  else
+    cp -R "$YS_SOURCE"/. "$upstream"/
+  fi
+else
+  if [[ ! -f $jar ]]; then
+    url="https://repo.clojars.org/org/yamlscript/ys.v$api/$version/"
+    url+="ys.v$api-$version.jar"
+    curl -fsSL "$url" -o "$jar.part"
+    mv "$jar.part" "$jar"
+  fi
+  unzip -q "$jar" 'ys/*' 'yamlscript/regex.cljc' -d "$upstream"
+fi
+
+# Drop the layers of the major versions this module does not ship.
+for umbrella in "$upstream"/ys/v[0-9]*.cljc; do
+  [[ -f $umbrella ]] || continue
+  major=${umbrella##*/v}
+  major=${major%.cljc}
+  if (( major > api )); then
+    rm -rf "$umbrella" "$upstream/ys/v$major"
+  fi
+done
+
+cp -R "$upstream"/. "$stage"/
+cp -R "$glojure_src/pkg/stdlib" "$glojure_stdlib"
+
+# Babashka can load the portable upstream sources directly. Keep a bundled
+# runtime so Gloat's `bb` output remains self-contained and needs no Java or
+# Maven resolution at run time. The shared sources are listed in
+# runtime/bb-sources.txt; the layers of each major version follow them.
+bb_sources=()
+while IFS= read -r path; do
+  [[ -n $path && $path != \#* ]] || continue
+  bb_sources+=("$path")
+done < "$root/runtime/bb-sources.txt"
+for (( major = 0; major <= api; major++ )); do
+  for layer in "${layers[@]}"; do
+    bb_sources+=("ys/v$major/$layer.cljc")
+  done
+  bb_sources+=("ys/v$major.cljc")
+done
+mkdir -p "$root/bb"
+{
+  for path in "${bb_sources[@]}"; do
+    "$perl" -ne \
+      'print unless /^;;.*Copyright/ || /^;; This code is licensed/' \
+      "$upstream/$path"
+    printf '\n'
+  done
+} > "$root/bb/runtime.clj"
+
+patch --batch --forward --fuzz=0 -p1 -d "$stage" \
+  < "$root/patches/ys-glojure-aot.patch"
+find "$stage" -name '*.orig' -type f -delete
+
+cp -R "$root/src"/. "$stage"/
+mkdir -p "$stage/clojure"
+cp "$glojure_src/pkg/stdlib/clojure/walk.glj" "$stage/clojure/walk.glj"
+
+# Ship the exact patched source tree so downstream Glojure compilers can
+# analyze application namespaces against the same runtime as the Go loaders.
+rm -rf "$root/source"
+mkdir -p "$root/source"
+cp -R "$stage"/. "$root/source"/
+
+# The YAMLScript namespaces in dependency order: the shared ys.base.*
+# library, then the layers and umbrella of each major version, then the
+# compatibility aliases.
+ys_namespaces=(
+  ys.base.clj
+  ys.base.platform
+  ys.base.global
+  ys.base.util
+  ys.base.debug
+  ys.base.common
+  ys.base.csv
+  ys.base.dwim
+  ys.base.yaml
+  ys.base.ext
+  ys.base.http
+  ys.base.json
+  ys.base.manifest
+  ys.base.imports
+  ys.base.re
+  ys.base.ys
+  ys.base.fs
+  ys.base.io
+  ys.base.ipc
+  ys.base.pods
+  ys.base.pprint
+  ys.base.std
+  yamlscript.regex
+  ys.base.taptest
+  ys.base.layer
+  ys.base
+)
+for (( major = 0; major <= api; major++ )); do
+  for layer in "${layers[@]}"; do
+    ys_namespaces+=("ys.v$major.$layer")
+  done
+  ys_namespaces+=("ys.v$major")
+done
+ys_namespaces+=(
+  yamlscript.common
+  yamlscript.util
+  ys.fs
+  ys.http
+  ys.ipc
+  ys.json
+  ys.std
+  ys.dwim
+)
+
+# The namespaces compiled here, and every namespace runtime.Load requires
+# (clojure.walk comes from the Glojure stdlib and clj-yaml.core is the
+# hand written Go package in clj_yaml/core).
+compiled=(
+  babashka.process
+  babashka.http-client
+  clojure.data.json
+  "${ys_namespaces[@]}"
+)
+loaded=(
+  clojure.walk
+  babashka.process
+  babashka.http-client
+  clj-yaml.core
+  clojure.data.json
+  "${ys_namespaces[@]}"
+)
+
+for namespace in "${compiled[@]}"; do
+  printf "Compiling %s\n" "$namespace"
+  printf "(compile '%s)\n" "$namespace" |
+    GLJ_CLASSPATH="$stage:$glojure_stdlib" "$glj"
+done
+
+for path in babashka clojure/data clojure/walk yamlscript ys; do
+  rm -rf "${root:?}/$path"
+done
+
+while IFS= read -r loader; do
+  relative=${loader#"$stage/"}
+  mkdir -p "$root/$(dirname "$relative")"
+  cp "$loader" "$root/$relative"
+done < <(find "$stage" -name loader.go -type f | sort)
+
+# The load order consumed by Gloat:
+{
+  printf '[%s\n' "${loaded[0]}"
+  for namespace in "${loaded[@]:1:${#loaded[@]}-2}"; do
+    printf ' %s\n' "$namespace"
+  done
+  printf ' %s]\n' "${loaded[-1]}"
+} > "$root/runtime/namespaces.edn"
+
+# The Go package that links every loader and requires the namespaces:
+package_of() {
+  local namespace=${1//./\/}
+  printf '%s' "${namespace//-/_}"
+}
+{
+  cat <<GO
+// Code generated by script/generate. DO NOT EDIT.
+
+package runtime
+
+import (
+	"sync"
+
+	"github.com/glojurelang/glojure/pkg/glj"
+	"github.com/glojurelang/glojure/pkg/lang"
+	_ "github.com/glojurelang/glojure/pkg/stdlib/clojure/math"
+	_ "github.com/glojurelang/glojure/pkg/stdlib/clojure/set"
+	_ "github.com/glojurelang/glojure/pkg/stdlib/clojure/string"
+	_ "github.com/glojurelang/glojure/pkg/stdlib/clojure/walk"
+
+GO
+  for namespace in "${loaded[@]}"; do
+    [[ $namespace != clojure.walk ]] || continue
+    printf '\t_ "%s/%s"\n' "$module" "$(package_of "$namespace")"
+  done | sort
+  cat <<GO
+)
+
+// APIVersion is the YAMLScript API version of this runtime. It runs the
+// programs of every major version up to it.
+const APIVersion = $api
+
+// Majors lists the major versions this runtime provides a ys.vN umbrella
+// namespace for.
+var Majors = []int{$(seq -s ', ' 0 "$api")}
+
+var loadOnce sync.Once
+
+// Load initializes the complete YAMLScript runtime in dependency order.
+// Generated programs still call ys.vN/init from their own namespace.
+func Load() {
+	loadOnce.Do(func() {
+		require := glj.Var("clojure.core", "require")
+		for _, namespace := range []string{
+GO
+  for namespace in "${loaded[@]}"; do
+    printf '\t\t\t"%s",\n' "$namespace"
+  done
+  cat <<'GO'
+		} {
+			require.Invoke(lang.NewSymbol(namespace))
+		}
+	})
+}
+GO
+} > "$root/runtime/runtime.go"
+
+export GOPATH="$root/.cache/go"
+export GOMODCACHE="$GOPATH/pkg/mod"
+export GOCACHE="$root/.cache/go-build"
+mkdir -p "$GOMODCACHE" "$GOCACHE"
+"$go" mod tidy
