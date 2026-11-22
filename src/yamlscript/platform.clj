@@ -1,4 +1,4 @@
-(ns ys.base.platform
+(ns yamlscript.platform
   (:require [clojure.string :as str]))
 
 (defn args []

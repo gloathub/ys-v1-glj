@@ -1,10 +1,10 @@
-diff -ruN a/ys/base/clj.clj b/ys/base/clj.clj
---- a/ys/base/clj.clj
-+++ b/ys/base/clj.clj
+diff -ruN a/yamlscript/clj.clj b/yamlscript/clj.clj
+--- a/yamlscript/clj.clj
++++ b/yamlscript/clj.clj
 @@ -9,10 +9,12 @@
  ;; compile, load or load-file) are skipped.
  
- (ns ys.base.clj
+ (ns yamlscript.clj
 -  (:refer-clojure :only [doseq intern ns-resolve var-get when-let]))
 +  (:refer-clojure :only [apply doseq fn intern ns-resolve var-get when-let]))
  
@@ -12,23 +12,23 @@ diff -ruN a/ys/base/clj.clj b/ys/base/clj.clj
                load-reader newline print printf println pr prn read read-line
                replace reverse set use]]
    (when-let [v (ns-resolve 'clojure.core sym)]
--    (intern 'ys.base.clj sym (var-get v))))
-+    (intern 'ys.base.clj sym
+-    (intern 'yamlscript.clj sym (var-get v))))
++    (intern 'yamlscript.clj sym
 +      (fn [& args]
 +        (apply (var-get v) args)))))
-diff -ruN a/ys/base/common.cljc b/ys/base/common.cljc
---- a/ys/base/common.cljc
-+++ b/ys/base/common.cljc
+diff -ruN a/yamlscript/common.cljc b/yamlscript/common.cljc
+--- a/yamlscript/common.cljc
++++ b/yamlscript/common.cljc
 @@ -7,7 +7,8 @@
  
- (ns ys.base.common
+ (ns yamlscript.common
    (:require
 -   #?@(:glj [] :default [[clojure.java.io :as io]])
-+   #?@(:glj [[ys.base.platform :as platform]]
++   #?@(:glj [[yamlscript.platform :as platform]]
 +       :default [[clojure.java.io :as io]])
     [clojure.string :as str]
-    [ys.base.debug]
-    [ys.base.util :as util]))
+    [yamlscript.debug]
+    [yamlscript.util :as util]))
 @@ -15,7 +16,8 @@
  (defn cwd
    "Return the current working directory."
@@ -74,21 +74,21 @@ diff -ruN a/ys/base/common.cljc b/ys/base/common.cljc
                   (when (re-matches #".*[\\/]NO-NAME$" base) (cwd))
                   (->
                     base
-diff -ruN a/ys/base/std.cljc b/ys/base/std.cljc
---- a/ys/base/std.cljc
-+++ b/ys/base/std.cljc
+diff -ruN a/yamlscript/std.cljc b/yamlscript/std.cljc
+--- a/yamlscript/std.cljc
++++ b/yamlscript/std.cljc
 @@ -5,10 +5,10 @@
  
  ;; The :glj reader conditionals keep this namespace loadable on
  ;; glojure, which lacks the clojure.pprint/data namespaces, Java
--;; class imports and the babashka.fs backed ys.base.fs namespace.
-+;; class imports. ys-v0-glj supplies a native ys.base.fs backend.
- (ns ys.base.std
+-;; class imports and the babashka.fs backed yamlscript.fs namespace.
++;; class imports. ys-v0-glj supplies a native yamlscript.fs backend.
+ (ns yamlscript.std
    (:require
 -   #?@(:glj []
-+   #?@(:glj [[ys.base.fs :as fs]]
++   #?@(:glj [[yamlscript.fs :as fs]]
         :default [[clojure.data :as data]
-                  [ys.base.fs :as fs]])
+                  [yamlscript.fs :as fs]])
     [clojure.math :as math]
 @@ -43,6 +43,7 @@
  ;;------------------------------------------------------------------------------
@@ -102,23 +102,23 @@ diff -ruN a/ys/base/std.cljc b/ys/base/std.cljc
    (.encode (Base64/getEncoder) (.getBytes ^String S)))
  (defn base64 [S] (base64-encode S))
  
--(intern 'ys.base.std 'blank? clojure.string/blank?)
--(intern 'ys.base.std 'chomp clojure.string/trim-newline)
+-(intern 'yamlscript.std 'blank? clojure.string/blank?)
+-(intern 'yamlscript.std 'chomp clojure.string/trim-newline)
 +(defn blank? [& xs] (apply clojure.string/blank? xs))
 +(defn chomp [& xs] (apply clojure.string/trim-newline xs))
- (intern 'ys.base.std 'chop common/chop)
--(intern 'ys.base.std 'ends? clojure.string/ends-with?)
--(intern 'ys.base.std 'escape clojure.string/escape)
+ (intern 'yamlscript.std 'chop common/chop)
+-(intern 'yamlscript.std 'ends? clojure.string/ends-with?)
+-(intern 'yamlscript.std 'escape clojure.string/escape)
 +(defn ends? [& xs] (apply clojure.string/ends-with? xs))
 +(defn escape [& xs] (apply clojure.string/escape xs))
- (intern 'ys.base.std 'index clojure.string/index-of)
+ (intern 'yamlscript.std 'index clojure.string/index-of)
  
  (defn index [C x]
 @@ -76,7 +77,7 @@
  
  (defn joins [Ss] (join " " Ss))
  
--(intern 'ys.base.std 'lc clojure.string/lower-case)
+-(intern 'yamlscript.std 'lc clojure.string/lower-case)
 +(defn lc [& xs] (apply clojure.string/lower-case xs))
  
  (defn lines [S]
@@ -127,8 +127,8 @@ diff -ruN a/ys/base/std.cljc b/ys/base/std.cljc
             (clojure.core/replace x y)))
    ([x y z] (clojure.string/replace x y z)))
  
--(intern 'ys.base.std 'replace1 clojure.string/replace-first)
--(intern 'ys.base.std 'rindex clojure.string/last-index-of)
+-(intern 'yamlscript.std 'replace1 clojure.string/replace-first)
+-(intern 'yamlscript.std 'rindex clojure.string/last-index-of)
 +(defn replace1 [& xs] (apply clojure.string/replace-first xs))
 +(defn rindex [& xs] (apply clojure.string/last-index-of xs))
  
@@ -138,7 +138,7 @@ diff -ruN a/ys/base/std.cljc b/ys/base/std.cljc
           R (if (string? R) (re-pattern R) R)]
       (clojure.string/split S R))))
  
--(intern 'ys.base.std 'starts? clojure.string/starts-with?)
+-(intern 'yamlscript.std 'starts? clojure.string/starts-with?)
 +(defn starts? [& xs] (apply clojure.string/starts-with? xs))
  
  (defn substr
@@ -147,15 +147,15 @@ diff -ruN a/ys/base/std.cljc b/ys/base/std.cljc
      (str/join "\n"
        (concat Ss (list "")))))
  
--(intern 'ys.base.std 'trim clojure.string/trim)
--(intern 'ys.base.std 'triml clojure.string/triml)
--(intern 'ys.base.std 'trimr clojure.string/trimr)
+-(intern 'yamlscript.std 'trim clojure.string/trim)
+-(intern 'yamlscript.std 'triml clojure.string/triml)
+-(intern 'yamlscript.std 'trimr clojure.string/trimr)
 +(defn trim [& xs] (apply clojure.string/trim xs))
 +(defn triml [& xs] (apply clojure.string/triml xs))
 +(defn trimr [& xs] (apply clojure.string/trimr xs))
  
--(intern 'ys.base.std 'uc clojure.string/upper-case)
--(intern 'ys.base.std 'uc1 clojure.string/capitalize)
+-(intern 'yamlscript.std 'uc clojure.string/upper-case)
+-(intern 'yamlscript.std 'uc1 clojure.string/capitalize)
 +(defn uc [& xs] (apply clojure.string/upper-case xs))
 +(defn uc1 [& xs] (apply clojure.string/capitalize xs))
  
@@ -196,22 +196,22 @@ diff -ruN a/ys/base/std.cljc b/ys/base/std.cljc
  ;; Shorter named alias functions
  ;;------------------------------------------------------------------------------
  
--(intern 'ys.base.std 'a clojure.core/identity)
+-(intern 'yamlscript.std 'a clojure.core/identity)
 +(defn a [& xs] (apply clojure.core/identity xs))
  
--(intern 'ys.base.std 'len clojure.core/count)
+-(intern 'yamlscript.std 'len clojure.core/count)
 +(defn len [& xs] (apply clojure.core/count xs))
  
  
  ;;------------------------------------------------------------------------------
 @@ -817,9 +808,9 @@
- (intern 'ys.base.std 'V to-vec)
+ (intern 'yamlscript.std 'V to-vec)
  
- (intern 'ys.base.std 'L+ list)
--(intern 'ys.base.std 'M+ hash-map)
+ (intern 'yamlscript.std 'L+ list)
+-(intern 'yamlscript.std 'M+ hash-map)
 +(defn M+ [& xs] (apply hash-map xs))
- (intern 'ys.base.std 'O+ omap)
--(intern 'ys.base.std 'V+ vector)
+ (intern 'yamlscript.std 'O+ omap)
+-(intern 'yamlscript.std 'V+ vector)
 +(defn V+ [& xs] (apply vector xs))
  
  
@@ -224,17 +224,17 @@ diff -ruN a/ys/base/std.cljc b/ys/base/std.cljc
  (defn md5 [^String string]
    (let [digest (.digest (MessageDigest/getInstance "MD5")
                   (.getBytes string "UTF-8"))]
-diff -ruN a/ys/base.cljc b/ys/base.cljc
---- a/ys/base.cljc
-+++ b/ys/base.cljc
+diff -ruN a/yamlscript/init.cljc b/yamlscript/init.cljc
+--- a/yamlscript/init.cljc
++++ b/yamlscript/init.cljc
 @@ -29,6 +29,7 @@
- (ns ys.base
+ (ns yamlscript.init
    (:require
     [clojure.string :as str]
-+   #?@(:glj [[ys.base.platform :as platform]] :default [])
-    [ys.base.common :as common]
-    [ys.base.global :as global]
-    [ys.base.manifest :as manifest]
++   #?@(:glj [[yamlscript.platform :as platform]] :default [])
+    [yamlscript.common :as common]
+    [yamlscript.global :as global]
+    [yamlscript.manifest :as manifest]
 @@ -98,7 +99,7 @@
  
  (defn- get-hostname []

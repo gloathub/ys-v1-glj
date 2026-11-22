@@ -5,10 +5,10 @@ the portable `org.yamlscript/ys.v1` sources with Go-native implementations of
 the runtime backends that are unavailable on Glojure, then commits the
 generated Go loaders as a normal Go module.
 
-The YAMLScript standard library lives in the shared `ys.base.*` namespaces
+The YAMLScript standard library lives in the shared `yamlscript.*` namespaces
 with a thin `ys.vN.*` layer per major version over them (see
-`ys.base.layer` in YAMLScript). A module ships `ys.base.*` plus the layers
-and `ys.vN` umbrella of every major version up to its API version:
+`yamlscript.layer` in YAMLScript). A module ships `yamlscript.*` plus the
+layers and `ys.vN` umbrella of every major version up to its API version:
 `ys-v1-glj` (API 1) ships `ys.v0.*` and `ys.v1.*`; its sibling `ys-v0-glj`
 (API 0) ships only `ys.v0.*`. Generated programs link exactly one of them.
 
@@ -65,7 +65,7 @@ The temporary YAMLScript changes are:
 - Wrap host vars in forwarding functions instead of interning their values,
   so Glojure can AOT-link them.
 - Route Glojure environment, working-directory, executable, argument, host,
-  OS, architecture, and PID access through the native `ys.base.platform`
+  OS, architecture, and PID access through the native `yamlscript.platform`
   namespace.
 - Route standard `read` and `write` through the native filesystem backend,
   preserving the `YS_MODULES` access checks.

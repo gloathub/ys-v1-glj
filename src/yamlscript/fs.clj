@@ -1,6 +1,6 @@
-(ns ys.base.fs
+(ns yamlscript.fs
   (:require [clojure.string :as str]
-            [ys.base.util :as util])
+            [yamlscript.util :as util])
   (:refer-clojure :exclude [abs empty? find read]))
 
 ;;------------------------------------------------------------------------------

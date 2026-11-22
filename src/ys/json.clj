@@ -1,3 +1,3 @@
 (ns ys.json
-  (:require [ys.base.json :refer :all])
+  (:require [yamlscript.json :refer :all])
   (:refer-clojure :exclude [load]))

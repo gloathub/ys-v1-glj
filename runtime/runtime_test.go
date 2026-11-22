@@ -63,16 +63,16 @@ func TestMathFunctions(t *testing.T) {
 	Load()
 	eval := glj.Var("clojure.core", "eval")
 	for _, tc := range []struct{ expression, want string }{
-		{`(ys.base.std/round -1.5)`, `-1`},
-		{`(ys.base.std/round -0.5)`, `0`},
-		{`(ys.base.std/round 1.5)`, `2`},
-		{`(ys.base.std/floor -1.5)`, `-2.0`},
-		{`(ys.base.std/pow 2 10)`, `1024`},
-		{`(integer? (ys.base.std/pow 2 10))`, `true`},
-		{`(ys.base.std/pow 4 0.5)`, `2.0`},
-		{`(ys.base.std/pow 2 -3)`, `0.125`},
-		{`(ys.base.std/pow 2 3 2)`, `512`},
-		{`(ys.base.std/sqrt 81)`, `9.0`},
+		{`(yamlscript.std/round -1.5)`, `-1`},
+		{`(yamlscript.std/round -0.5)`, `0`},
+		{`(yamlscript.std/round 1.5)`, `2`},
+		{`(yamlscript.std/floor -1.5)`, `-2.0`},
+		{`(yamlscript.std/pow 2 10)`, `1024`},
+		{`(integer? (yamlscript.std/pow 2 10))`, `true`},
+		{`(yamlscript.std/pow 4 0.5)`, `2.0`},
+		{`(yamlscript.std/pow 2 -3)`, `0.125`},
+		{`(yamlscript.std/pow 2 3 2)`, `512`},
+		{`(yamlscript.std/sqrt 81)`, `9.0`},
 		{`(clojure.math/get-exponent 8)`, `3`},
 	} {
 		t.Run(tc.expression, func(t *testing.T) {
@@ -90,28 +90,28 @@ func TestSetOperators(t *testing.T) {
 		expression string
 		want       string
 	}{
-		{`(ys.base.std/add+ #{1 2} [2 3])`, `#{1 2 3}`},
-		{`(ys.base.std/add+ [1 1] #{2})`, `[1 1 2]`},
-		{`(ys.base.std/sub+ #{1 2 3} '(2 3))`, `#{1}`},
-		{`(ys.base.std/sub+ [nil false 1] #{nil false})`, `[1]`},
-		{`(ys.base.std/mul+ #{nil false 1} [nil false])`, `#{nil false}`},
-		{`(ys.base.std/mul+ [3 1 3 2] #{3})`, `[3 3]`},
-		{`(ys.base.std/mul+ '(3 1 3 2) #{3})`, `(3 3)`},
-		{`(vector? (ys.base.std/mul+ [1] #{}))`, `true`},
-		{`(seq? (ys.base.std/sub+ '(1) #{1}))`, `true`},
-		{`(ys.base.std/sub+ #{nil false 1} nil false)`, `#{1}`},
-		{`(ys.base.std/mul+ [3 1 3 2] #{1 3} #{3})`, `[3 3]`},
-		{`(ys.base.std/lt #{} #{1} #{1 2})`, `true`},
-		{`(ys.base.std/le #{1} #{1})`, `true`},
-		{`(ys.base.std/gt #{1 2} #{1} #{})`, `true`},
-		{`(ys.base.std/ge #{1} #{1})`, `true`},
-		{`(ys.base.std/lt #{1} #{2 3})`, `false`},
-		{`(ys.base.std/lt #{1} #{1})`, `false`},
-		{`(ys.base.std/gt #{1} #{1})`, `false`},
-		{`((ys.base.std/lt #{1 2}) #{1})`, `true`},
-		{`((ys.base.std/ge #{1}) #{1})`, `true`},
-		{`(apply ys.base.std/lt (range 10000))`, `true`},
-		{`(ys.base.std/lt 2 1 #{})`, `false`},
+		{`(yamlscript.std/add+ #{1 2} [2 3])`, `#{1 2 3}`},
+		{`(yamlscript.std/add+ [1 1] #{2})`, `[1 1 2]`},
+		{`(yamlscript.std/sub+ #{1 2 3} '(2 3))`, `#{1}`},
+		{`(yamlscript.std/sub+ [nil false 1] #{nil false})`, `[1]`},
+		{`(yamlscript.std/mul+ #{nil false 1} [nil false])`, `#{nil false}`},
+		{`(yamlscript.std/mul+ [3 1 3 2] #{3})`, `[3 3]`},
+		{`(yamlscript.std/mul+ '(3 1 3 2) #{3})`, `(3 3)`},
+		{`(vector? (yamlscript.std/mul+ [1] #{}))`, `true`},
+		{`(seq? (yamlscript.std/sub+ '(1) #{1}))`, `true`},
+		{`(yamlscript.std/sub+ #{nil false 1} nil false)`, `#{1}`},
+		{`(yamlscript.std/mul+ [3 1 3 2] #{1 3} #{3})`, `[3 3]`},
+		{`(yamlscript.std/lt #{} #{1} #{1 2})`, `true`},
+		{`(yamlscript.std/le #{1} #{1})`, `true`},
+		{`(yamlscript.std/gt #{1 2} #{1} #{})`, `true`},
+		{`(yamlscript.std/ge #{1} #{1})`, `true`},
+		{`(yamlscript.std/lt #{1} #{2 3})`, `false`},
+		{`(yamlscript.std/lt #{1} #{1})`, `false`},
+		{`(yamlscript.std/gt #{1} #{1})`, `false`},
+		{`((yamlscript.std/lt #{1 2}) #{1})`, `true`},
+		{`((yamlscript.std/ge #{1}) #{1})`, `true`},
+		{`(apply yamlscript.std/lt (range 10000))`, `true`},
+		{`(yamlscript.std/lt 2 1 #{})`, `false`},
 	}
 	eval := glj.Var("clojure.core", "eval")
 	for _, tc := range cases {
@@ -125,7 +125,7 @@ func TestSetOperators(t *testing.T) {
 	for _, op := range []string{"lt", "le", "gt", "ge"} {
 		for _, args := range []string{`#{1} [1]`, `[1] #{1}`} {
 			expression := fmt.Sprintf(
-				`(try (ys.base.std/%s %s) false (catch go/any _ true))`,
+				`(try (yamlscript.std/%s %s) false (catch go/any _ true))`,
 				op, args,
 			)
 			t.Run(expression, func(t *testing.T) {
@@ -155,7 +155,7 @@ func TestPlatformArgsPreferHostedCommandLineArgs(t *testing.T) {
 		}
 	}()
 
-	got := fmt.Sprint(glj.Var("ys.base.platform", "args").Invoke())
+	got := fmt.Sprint(glj.Var("yamlscript.platform", "args").Invoke())
 	if got != `["first" "second"]` {
 		t.Fatalf(
 			"platform args: got %q, want %q",
@@ -173,7 +173,7 @@ func TestLoadAndNativeBackends(t *testing.T) {
 	defer glj.Var("clojure.core", "pop-thread-bindings").Invoke()
 	glj.Var(fmt.Sprintf("ys.v%d", APIVersion), "init").Invoke()
 
-	if got := fmt.Sprint(glj.Var("ys.base.platform", "arch").Invoke()); got != goruntime.GOARCH {
+	if got := fmt.Sprint(glj.Var("yamlscript.platform", "arch").Invoke()); got != goruntime.GOARCH {
 		t.Fatalf("platform arch: got %q, want %q", got, goruntime.GOARCH)
 	}
 	wantCWD, err := os.Getwd()
@@ -181,26 +181,26 @@ func TestLoadAndNativeBackends(t *testing.T) {
 		t.Fatal(err)
 	}
 	varGet := glj.Var("clojure.core", "var-get")
-	if got := fmt.Sprint(varGet.Invoke(glj.Var("ys.base.global", "CWD"))); got != wantCWD {
+	if got := fmt.Sprint(varGet.Invoke(glj.Var("yamlscript.global", "CWD"))); got != wantCWD {
 		t.Fatalf("runtime CWD: got %q, want %q", got, wantCWD)
 	}
-	if got := fmt.Sprint(varGet.Invoke(glj.Var("ys.base.global", "RUN"))); got == "{}" {
+	if got := fmt.Sprint(varGet.Invoke(glj.Var("yamlscript.global", "RUN"))); got == "{}" {
 		t.Fatal("runtime RUN was not initialized")
 	}
 
-	if got := fmt.Sprint(glj.Var("ys.base.std", "len").Invoke("hello")); got != "5" {
+	if got := fmt.Sprint(glj.Var("yamlscript.std", "len").Invoke("hello")); got != "5" {
 		t.Fatalf("len: got %q, want 5", got)
 	}
 	shortUse := lang.NewList(lang.NewSymbol("json"))
-	normalized := glj.Var("ys.base.ys", "normalize-use-forms").Invoke(shortUse)
+	normalized := glj.Var("yamlscript.ys", "normalize-use-forms").Invoke(shortUse)
 	if got := fmt.Sprint(normalized); got != "((ys.json :as json))" {
 		t.Fatalf("short use: got %q, want %q", got, "((ys.json :as json))")
 	}
-	glj.Var("ys.base.std", "say").Invoke()
+	glj.Var("yamlscript.std", "say").Invoke()
 
 	dir := filepath.Join(t.TempDir(), "nested", "directory")
-	glj.Var("ys.base.fs", "mkdir-p").Invoke(dir)
-	if got := glj.Var("ys.base.fs", "exists?").Invoke(dir); got != true {
+	glj.Var("yamlscript.fs", "mkdir-p").Invoke(dir)
+	if got := glj.Var("yamlscript.fs", "exists?").Invoke(dir); got != true {
 		t.Fatalf("filesystem backend did not create %s: %v", dir, got)
 	}
 
@@ -217,7 +217,7 @@ func TestLoadAndNativeBackends(t *testing.T) {
 		t.Fatalf("json encoding: got %q", got)
 	}
 
-	yamlData := glj.Var("ys.base.yaml", "load").Invoke(
+	yamlData := glj.Var("yamlscript.yaml", "load").Invoke(
 		"first: 1\nsecond:\n  - true\n  - null\n" +
 			"third: this long scalar must remain on one physical line " +
 			"even when it is longer than eighty characters\n",
@@ -227,7 +227,7 @@ func TestLoadAndNativeBackends(t *testing.T) {
 	); got != "1" {
 		t.Fatalf("yaml first value: got %q, want 1", got)
 	}
-	gotYAML := fmt.Sprint(glj.Var("ys.base.yaml", "dump").Invoke(yamlData))
+	gotYAML := fmt.Sprint(glj.Var("yamlscript.yaml", "dump").Invoke(yamlData))
 	if gotYAML != "first: 1\nsecond:\n- true\n- null\n"+
 		"third: this long scalar must remain on one physical line "+
 		"even when it is longer than eighty characters\n" {

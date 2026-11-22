@@ -13,7 +13,7 @@ import (
 func TestStandardReadFile(t *testing.T) {
 	Load()
 	t.Setenv("YS_MODULES", "fs")
-	read := glj.Var("ys.base.std", "read")
+	read := glj.Var("yamlscript.std", "read")
 	for _, content := range []string{"", "What if YAML…?\nsecond line\n"} {
 		t.Run(fmt.Sprintf("%q", content), func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "input.txt")
@@ -31,7 +31,7 @@ func TestStandardWriteFile(t *testing.T) {
 	Load()
 	t.Setenv("YS_MODULES", "fs")
 	path := filepath.Join(t.TempDir(), "output.txt")
-	write := glj.Var("ys.base.std", "write")
+	write := glj.Var("yamlscript.std", "write")
 	for _, content := range []string{"first contents", "YAML…\n", ""} {
 		if got := write.Invoke(path, content); got != nil {
 			t.Fatalf("write: got %v, want nil", got)
@@ -65,9 +65,9 @@ func TestStandardFileErrors(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			requirePanicContaining(t, "Failed to "+name+" file: "+path, func() {
 				if name == "read" {
-					glj.Var("ys.base.std", name).Invoke(path)
+					glj.Var("yamlscript.std", name).Invoke(path)
 				} else {
-					glj.Var("ys.base.std", name).Invoke(path, "contents")
+					glj.Var("yamlscript.std", name).Invoke(path, "contents")
 				}
 			})
 		})
@@ -86,9 +86,9 @@ func TestStandardFileModuleAccess(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			requirePanicContaining(t, "ys.fs is disabled by YS_MODULES", func() {
 				if name == "read" {
-					glj.Var("ys.base.std", name).Invoke(path)
+					glj.Var("yamlscript.std", name).Invoke(path)
 				} else {
-					glj.Var("ys.base.std", name).Invoke(path, "replacement")
+					glj.Var("yamlscript.std", name).Invoke(path, "replacement")
 				}
 			})
 		})

@@ -1,3 +1,3 @@
 (ns ys.fs
-  (:require [ys.base.fs :refer :all])
+  (:require [yamlscript.fs :refer :all])
   (:refer-clojure :exclude [abs empty? find read]))

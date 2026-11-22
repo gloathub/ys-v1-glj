@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 
 # Regenerate the Go loaders, the shipped source tree and the Babashka
-# bundle from the YAMLScript sources. The module ships the shared ys.base.*
-# standard library plus the ys.vN.* layer namespaces of every major version
+# bundle from the YAMLScript sources (the core/lib tree of the yamlscript
+# repository, or the ys.vN jar built from it). The module ships the shared
+# yamlscript.* runtime plus the ys.vN.* layer namespaces of every major version
 # up to its API version (ys-v0-glj: ys.v0.*; ys-v1-glj: ys.v0.* and
 # ys.v1.*).
 
@@ -29,7 +30,7 @@ if [[ $module != */ys-v$api-glj ]]; then
 fi
 
 # The standard library namespaces that have a ys.vN.X layer over
-# ys.base.X (see ys.base.manifest/layers).
+# yamlscript.X (see yamlscript.manifest/layers).
 layers=(
   clj csv debug dwim ext fs http io ipc json pods pprint std taptest
   util yaml ys
@@ -39,14 +40,7 @@ rm -rf "$build"
 mkdir -p "$upstream" "$stage" "$(dirname "$jar")"
 
 if [[ -n ${YS_SOURCE:-} ]]; then
-  if [[ -d $YS_SOURCE/ys ]]; then
-    mkdir -p "$upstream/ys"
-    cp -R "$YS_SOURCE/ys"/. "$upstream/ys"/
-    mkdir -p "$upstream/yamlscript"
-    cp "$YS_SOURCE/yamlscript/regex.cljc" "$upstream/yamlscript"/
-  else
-    cp -R "$YS_SOURCE"/. "$upstream"/
-  fi
+  cp -R "$YS_SOURCE"/. "$upstream"/
 else
   if [[ ! -f $jar ]]; then
     url="https://repo.clojars.org/org/yamlscript/ys.v$api/$version/"
@@ -54,7 +48,7 @@ else
     curl -fsSL "$url" -o "$jar.part"
     mv "$jar.part" "$jar"
   fi
-  unzip -q "$jar" 'ys/*' 'yamlscript/regex.cljc' -d "$upstream"
+  unzip -q "$jar" 'ys/*' 'yamlscript/*' -d "$upstream"
 fi
 
 # Drop the layers of the major versions this module does not ship.
@@ -109,36 +103,36 @@ rm -rf "$root/source"
 mkdir -p "$root/source"
 cp -R "$stage"/. "$root/source"/
 
-# The YAMLScript namespaces in dependency order: the shared ys.base.*
-# library, then the layers and umbrella of each major version, then the
+# The YAMLScript namespaces in dependency order: the shared yamlscript.*
+# runtime, then the layers and umbrella of each major version, then the
 # compatibility aliases.
 ys_namespaces=(
-  ys.base.clj
-  ys.base.platform
-  ys.base.global
-  ys.base.util
-  ys.base.debug
-  ys.base.common
-  ys.base.csv
-  ys.base.dwim
-  ys.base.yaml
-  ys.base.ext
-  ys.base.http
-  ys.base.json
-  ys.base.manifest
-  ys.base.imports
-  ys.base.re
-  ys.base.ys
-  ys.base.fs
-  ys.base.io
-  ys.base.ipc
-  ys.base.pods
-  ys.base.pprint
-  ys.base.std
+  yamlscript.clj
+  yamlscript.platform
+  yamlscript.global
+  yamlscript.util
+  yamlscript.debug
+  yamlscript.common
+  yamlscript.csv
+  yamlscript.dwim
+  yamlscript.yaml
+  yamlscript.ext
+  yamlscript.http
+  yamlscript.json
+  yamlscript.manifest
+  yamlscript.imports
+  yamlscript.re
+  yamlscript.ys
+  yamlscript.fs
+  yamlscript.io
+  yamlscript.ipc
+  yamlscript.pods
+  yamlscript.pprint
+  yamlscript.std
   yamlscript.regex
-  ys.base.taptest
-  ys.base.layer
-  ys.base
+  yamlscript.taptest
+  yamlscript.layer
+  yamlscript.init
 )
 for (( major = 0; major <= api; major++ )); do
   for layer in "${layers[@]}"; do
@@ -147,8 +141,6 @@ for (( major = 0; major <= api; major++ )); do
   ys_namespaces+=("ys.v$major")
 done
 ys_namespaces+=(
-  yamlscript.common
-  yamlscript.util
   ys.fs
   ys.http
   ys.ipc

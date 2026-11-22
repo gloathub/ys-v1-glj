@@ -1,3 +1,3 @@
 (ns ys.http
-  (:require [ys.base.http :refer :all])
+  (:require [yamlscript.http :refer :all])
   (:refer-clojure :exclude [get]))
