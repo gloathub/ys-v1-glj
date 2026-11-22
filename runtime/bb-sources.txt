@@ -1,6 +1,6 @@
 # The shared sources bundled into bb/runtime.clj, in dependency order.
-# script/generate appends the ys.vN.* layers and the ys.vN umbrella of
-# every major version the module ships.
+# script/generate appends the yamlscript.vN.manifest, the ys.vN.* layers
+# and the ys.vN umbrella of every major version the module ships.
 yamlscript/global.clj
 yamlscript/util.cljc
 yamlscript/re.clj

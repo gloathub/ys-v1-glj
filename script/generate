@@ -74,6 +74,7 @@ while IFS= read -r path; do
   bb_sources+=("$path")
 done < "$root/runtime/bb-sources.txt"
 for (( major = 0; major <= api; major++ )); do
+  bb_sources+=("yamlscript/v$major/manifest.cljc")
   for layer in "${layers[@]}"; do
     bb_sources+=("ys/v$major/$layer.cljc")
   done
@@ -135,6 +136,7 @@ ys_namespaces=(
   yamlscript.init
 )
 for (( major = 0; major <= api; major++ )); do
+  ys_namespaces+=("yamlscript.v$major.manifest")
   for layer in "${layers[@]}"; do
     ys_namespaces+=("ys.v$major.$layer")
   done

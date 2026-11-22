@@ -227,7 +227,7 @@ diff -ruN a/yamlscript/std.cljc b/yamlscript/std.cljc
 diff -ruN a/yamlscript/init.cljc b/yamlscript/init.cljc
 --- a/yamlscript/init.cljc
 +++ b/yamlscript/init.cljc
-@@ -29,6 +29,7 @@
+@@ -31,6 +31,7 @@
  (ns yamlscript.init
    (:require
     [clojure.string :as str]
@@ -235,7 +235,7 @@ diff -ruN a/yamlscript/init.cljc b/yamlscript/init.cljc
     [yamlscript.common :as common]
     [yamlscript.global :as global]
     [yamlscript.manifest :as manifest]
-@@ -98,7 +99,7 @@
+@@ -109,7 +110,7 @@
  
  (defn- get-hostname []
    (or
@@ -244,7 +244,7 @@ diff -ruN a/yamlscript/init.cljc b/yamlscript/init.cljc
         :default
         (util/catching
           (not-empty (.getHostName (java.net.InetAddress/getLocalHost)))
-@@ -108,10 +109,12 @@
+@@ -119,10 +120,12 @@
  
  (defn- get-runtime-info [version]
    {:args (util/catching (common/get-cmd-args) [])
@@ -259,7 +259,7 @@ diff -ruN a/yamlscript/init.cljc b/yamlscript/init.cljc
     :pid (util/catching (common/get-cmd-pid) nil)
     :versions {:clojure #?(:glj (str "glojure " *glojure-version*)
                            :default (clojure-version))
-@@ -125,17 +128,19 @@
+@@ -136,17 +139,19 @@
    (let [file (if (and *file* (not= *file* "NO_SOURCE_PATH"))
                 (common/abspath *file*)
                 (common/abspath "NO-NAME"))
@@ -282,10 +282,10 @@ diff -ruN a/yamlscript/init.cljc b/yamlscript/init.cljc
  
  (defn init
    "Set up the calling namespace to run YS compiled code. The umbrella
-@@ -148,7 +153,8 @@
-       (reset! global/umbrella umbrella)
-       (refer-exports target umbrella)
-       (refer-runtime-vars target)
+@@ -161,7 +166,8 @@
+       (refer-exports target config)
+       (refer-runtime-vars target config)
+       (refer-auto-aliases target config)
 -      (bind-runtime-vars version)
 +      (when-not *compile-files*
 +        (bind-runtime-vars version))
