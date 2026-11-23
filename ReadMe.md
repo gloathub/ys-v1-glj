@@ -46,7 +46,7 @@ With `YS_SOURCE` unset, generation downloads the Clojars JAR pinned by
 To generate and test against an unpublished YAMLScript source tree:
 
 ```bash
-make test YS_SOURCE=/path/to/yamlscript/core/src
+make test YS_SOURCE=/path/to/yamlscript/core/lib
 ```
 
 `YS-API` in `Makefile` is the API version of this module and must match the
