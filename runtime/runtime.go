@@ -36,6 +36,7 @@ import (
 	_ "github.com/gloathub/ys-v1-glj/yamlscript/pods"
 	_ "github.com/gloathub/ys-v1-glj/yamlscript/pprint"
 	_ "github.com/gloathub/ys-v1-glj/yamlscript/re"
+	_ "github.com/gloathub/ys-v1-glj/yamlscript/reference"
 	_ "github.com/gloathub/ys-v1-glj/yamlscript/regex"
 	_ "github.com/gloathub/ys-v1-glj/yamlscript/std"
 	_ "github.com/gloathub/ys-v1-glj/yamlscript/taptest"
@@ -112,6 +113,7 @@ func Load() {
 			"yamlscript.clj",
 			"yamlscript.platform",
 			"yamlscript.global",
+			"yamlscript.reference",
 			"yamlscript.util",
 			"yamlscript.debug",
 			"yamlscript.common",

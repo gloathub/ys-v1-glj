@@ -2,6 +2,7 @@
 # script/generate appends the yamlscript.vN.manifest, the ys.vN.* layers
 # and the ys.vN umbrella of every major version the module ships.
 yamlscript/global.clj
+yamlscript/reference.cljc
 yamlscript/util.cljc
 yamlscript/re.clj
 yamlscript/debug.clj

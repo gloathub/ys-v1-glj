@@ -111,6 +111,7 @@ ys_namespaces=(
   yamlscript.clj
   yamlscript.platform
   yamlscript.global
+  yamlscript.reference
   yamlscript.util
   yamlscript.debug
   yamlscript.common
