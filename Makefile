@@ -8,7 +8,7 @@ GLOJURE-VERSION := 0.7.24
 GO-VERSION := 1.24.0
 YS-API := 1
 YS-VERSION := 1.0.0-alpha.1
-VERSION := 0.1.0
+VERSION := 0.1.1
 
 include $M/glojure.mk
 include $M/go.mk
