@@ -278,9 +278,9 @@ func TestLayers(t *testing.T) {
 			if got := fmt.Sprint(glj.Var(std, "len").Invoke("hello")); got != "5" {
 				t.Fatalf("%s/len: got %q, want 5", std, got)
 			}
-			say, _ := glj.Var(std, "say").(*lang.Var)
-			if say == nil || !say.IsMacro() {
-				t.Fatalf("%s/say is not a macro", std)
+			each, _ := glj.Var(std, "each").(*lang.Var)
+			if each == nil || !each.IsMacro() {
+				t.Fatalf("%s/each is not a macro", std)
 			}
 			fs := umbrella + ".fs"
 			if got := glj.Var(fs, "exists?").Invoke(t.TempDir()); got != true {
