@@ -3,33 +3,70 @@
  babashka.http-client
  clj-yaml.core
  clojure.data.json
+ yamlscript.clj
+ yamlscript.platform
+ yamlscript.global
+ yamlscript.util
+ yamlscript.debug
+ yamlscript.common
+ yamlscript.csv
+ yamlscript.dwim
+ yamlscript.yaml
+ yamlscript.ext
+ yamlscript.http
+ yamlscript.json
+ yamlscript.manifest
+ yamlscript.imports
+ yamlscript.re
+ yamlscript.ys
+ yamlscript.fs
+ yamlscript.io
+ yamlscript.ipc
+ yamlscript.pods
+ yamlscript.pprint
+ yamlscript.std
+ yamlscript.regex
+ yamlscript.taptest
+ yamlscript.layer
+ yamlscript.init
+ yamlscript.v0.manifest
  ys.v0.clj
- ys.v0.platform
- ys.v0.global
- ys.v0.util
- ys.v0.debug
- ys.v0.common
  ys.v0.csv
+ ys.v0.debug
  ys.v0.dwim
- ys.v0.yaml
  ys.v0.ext
- ys.v0.http
- ys.v0.json
- ys.v0.manifest
- ys.v0.imports
- ys.v0.re
- ys.v0.ys
  ys.v0.fs
+ ys.v0.http
  ys.v0.io
  ys.v0.ipc
+ ys.v0.json
  ys.v0.pods
  ys.v0.pprint
  ys.v0.std
- yamlscript.regex
  ys.v0.taptest
+ ys.v0.util
+ ys.v0.yaml
+ ys.v0.ys
  ys.v0
- yamlscript.common
- yamlscript.util
+ yamlscript.v1.manifest
+ ys.v1.clj
+ ys.v1.csv
+ ys.v1.debug
+ ys.v1.dwim
+ ys.v1.ext
+ ys.v1.fs
+ ys.v1.http
+ ys.v1.io
+ ys.v1.ipc
+ ys.v1.json
+ ys.v1.pods
+ ys.v1.pprint
+ ys.v1.std
+ ys.v1.taptest
+ ys.v1.util
+ ys.v1.yaml
+ ys.v1.ys
+ ys.v1
  ys.fs
  ys.http
  ys.ipc

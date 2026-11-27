@@ -138,8 +138,8 @@ func LoadNS() {
 	sym_current_DASH_output := lang.NewSymbolUnchecked("current-output")
 	sym_err := lang.NewSymbolUnchecked("err")
 	sym_flush := lang.NewSymbolUnchecked("flush")
-	sym_global := lang.NewSymbolUnchecked("global")
 	sym_hash_DASH_map := lang.NewSymbolUnchecked("hash-map")
+	sym_layer := lang.NewSymbolUnchecked("layer")
 	sym_out := lang.NewSymbolUnchecked("out")
 	sym_pop_DASH_thread_DASH_bindings := lang.NewSymbolUnchecked("pop-thread-bindings")
 	sym_print := lang.NewSymbolUnchecked("print")
@@ -151,7 +151,8 @@ func LoadNS() {
 	sym_say := lang.NewSymbolUnchecked("say")
 	sym_warn := lang.NewSymbolUnchecked("warn")
 	sym_xs := lang.NewSymbolUnchecked("xs")
-	sym_ys_DOT_v0_DOT_global := lang.NewSymbolUnchecked("ys.v0.global")
+	sym_yamlscript_DOT_global := lang.NewSymbolUnchecked("yamlscript.global")
+	sym_yamlscript_DOT_layer := lang.NewSymbolUnchecked("yamlscript.layer")
 	sym_ys_DOT_v0_DOT_io := lang.NewSymbolUnchecked("ys.v0.io")
 	kw_arglists := lang.NewKeyword("arglists")
 	kw_column := lang.NewKeyword("column")
@@ -160,6 +161,7 @@ func LoadNS() {
 	kw_file := lang.NewKeyword("file")
 	kw_line := lang.NewKeyword("line")
 	kw_ns := lang.NewKeyword("ns")
+	kw_yamlscript_DOT_layer_SLASH_inherited := lang.NewKeyword("yamlscript.layer/inherited")
 	// var clojure.core/apply
 	var_clojure_DOT_core_apply := lang.InternVarName(sym_clojure_DOT_core, sym_apply)
 	// var clojure.core/flush
@@ -176,10 +178,10 @@ func LoadNS() {
 	var_clojure_DOT_core_push_DASH_thread_DASH_bindings := lang.InternVarName(sym_clojure_DOT_core, sym_push_DASH_thread_DASH_bindings)
 	// var clojure.core/read-line
 	var_clojure_DOT_core_read_DASH_line := lang.InternVarName(sym_clojure_DOT_core, sym_read_DASH_line)
-	// var ys.v0.global/current-error
-	var_ys_DOT_v0_DOT_global_current_DASH_error := lang.InternVarName(sym_ys_DOT_v0_DOT_global, sym_current_DASH_error)
-	// var ys.v0.global/current-output
-	var_ys_DOT_v0_DOT_global_current_DASH_output := lang.InternVarName(sym_ys_DOT_v0_DOT_global, sym_current_DASH_output)
+	// var yamlscript.global/current-error
+	var_yamlscript_DOT_global_current_DASH_error := lang.InternVarName(sym_yamlscript_DOT_global, sym_current_DASH_error)
+	// var yamlscript.global/current-output
+	var_yamlscript_DOT_global_current_DASH_output := lang.InternVarName(sym_yamlscript_DOT_global, sym_current_DASH_output)
 	// var ys.v0.io/err
 	var_ys_DOT_v0_DOT_io_err := lang.InternVarName(sym_ys_DOT_v0_DOT_io, sym_err)
 	// var ys.v0.io/out
@@ -194,11 +196,11 @@ func LoadNS() {
 	var_ys_DOT_v0_DOT_io_warn := lang.InternVarName(sym_ys_DOT_v0_DOT_io, sym_warn)
 	aotExternalFn0 := aotLinkFn1(var_clojure_DOT_core_push_DASH_thread_DASH_bindings)
 	aotExternalFn1 := aotLinkFn2(var_clojure_DOT_core_hash_DASH_map)
-	aotExternalFn2 := aotLinkFn0(var_ys_DOT_v0_DOT_global_current_DASH_error)
+	aotExternalFn2 := aotLinkFn0(var_yamlscript_DOT_global_current_DASH_error)
 	aotExternalFn3 := aotLinkFn0(var_clojure_DOT_core_pop_DASH_thread_DASH_bindings)
 	aotExternalFn4 := aotLinkFn2(var_clojure_DOT_core_apply)
 	aotExternalFn5 := aotLinkFn0(var_clojure_DOT_core_flush)
-	aotExternalFn6 := aotLinkFn0(var_ys_DOT_v0_DOT_global_current_DASH_output)
+	aotExternalFn6 := aotLinkFn0(var_yamlscript_DOT_global_current_DASH_output)
 	aotExternalFn7 := aotLinkFn0(var_clojure_DOT_core_read_DASH_line)
 	// reference fmt to avoid unused import error
 	_ = fmt.Printf
@@ -283,7 +285,7 @@ func LoadNS() {
 			"throw-if",
 		})
 	}
-	ns.AddAlias(sym_global, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_global))
+	ns.AddAlias(sym_layer, lang.FindOrCreateNamespace(sym_yamlscript_DOT_layer))
 	// readline
 	{
 		tmp0 := sym_readline
@@ -313,7 +315,7 @@ func LoadNS() {
 		aotDirectFn3 = tmp1
 		var_ys_DOT_v0_DOT_io_readline = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_io_readline.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/io.cljc", kw_line, int(36), kw_column, int(7), kw_end_DASH_line, int(36), kw_end_DASH_column, int(14), kw_arglists, lang.NewList(lang.NewVector(sym_reader)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_io))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/io.cljc", kw_line, int(36), kw_column, int(7), kw_end_DASH_line, int(36), kw_end_DASH_column, int(14), kw_arglists, lang.NewList(lang.NewVector(sym_reader)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_io), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 	// err
@@ -357,7 +359,7 @@ func LoadNS() {
 		aotDirectFn0 = tmp1
 		var_ys_DOT_v0_DOT_io_err = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_io_err.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/io.cljc", kw_line, int(11), kw_column, int(7), kw_end_DASH_line, int(11), kw_end_DASH_column, int(9), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_xs)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_io))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/io.cljc", kw_line, int(11), kw_column, int(7), kw_end_DASH_line, int(11), kw_end_DASH_column, int(9), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_xs)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_io), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 	// out
@@ -401,7 +403,7 @@ func LoadNS() {
 		aotDirectFn1 = tmp1
 		var_ys_DOT_v0_DOT_io_out = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_io_out.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/io.cljc", kw_line, int(16), kw_column, int(7), kw_end_DASH_line, int(16), kw_end_DASH_column, int(9), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_xs)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_io))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/io.cljc", kw_line, int(16), kw_column, int(7), kw_end_DASH_line, int(16), kw_end_DASH_column, int(9), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_xs)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_io), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 	// print
@@ -445,7 +447,7 @@ func LoadNS() {
 		aotDirectFn2 = tmp1
 		var_ys_DOT_v0_DOT_io_print = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_io_print.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/io.cljc", kw_line, int(21), kw_column, int(7), kw_end_DASH_line, int(21), kw_end_DASH_column, int(11), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_xs)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_io))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/io.cljc", kw_line, int(21), kw_column, int(7), kw_end_DASH_line, int(21), kw_end_DASH_column, int(11), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_xs)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_io), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 	// say
@@ -489,7 +491,7 @@ func LoadNS() {
 		aotDirectFn4 = tmp1
 		var_ys_DOT_v0_DOT_io_say = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_io_say.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/io.cljc", kw_line, int(26), kw_column, int(7), kw_end_DASH_line, int(26), kw_end_DASH_column, int(9), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_xs)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_io))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/io.cljc", kw_line, int(26), kw_column, int(7), kw_end_DASH_line, int(26), kw_end_DASH_column, int(9), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_xs)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_io), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 	// warn
@@ -533,7 +535,7 @@ func LoadNS() {
 		aotDirectFn5 = tmp1
 		var_ys_DOT_v0_DOT_io_warn = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_io_warn.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/io.cljc", kw_line, int(31), kw_column, int(7), kw_end_DASH_line, int(31), kw_end_DASH_column, int(10), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_xs)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_io))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/io.cljc", kw_line, int(31), kw_column, int(7), kw_end_DASH_line, int(31), kw_end_DASH_column, int(10), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_xs)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_io), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 }

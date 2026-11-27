@@ -1,15 +1,27 @@
 
-;; The ys.v0.global namespace owns the mutable runtime state used by the YS
+;; The yamlscript.global namespace owns the mutable runtime state used by the YS
 ;; standard library. It is portable Clojure with no compiler or SCI
 ;; dependencies, so it works under the ys runtime, babashka, and JVM Clojure.
 ;; The ys runtime redirects the hook atoms below at its SCI counterparts.
 
-(ns ys.v0.global)
+(ns yamlscript.global)
 
 (def stream-anchors_ (atom {}))
 (def doc-anchors_ (atom {}))
 (def stream-values (atom []))
 (def opts (atom {}))
+
+;; The YS major version selected by the first ys tag of the stream being
+;; compiled (0 for !ys-0, 1 for !ys-1), or nil before a tag is seen.
+(def stream-version (atom nil))
+
+;; The umbrella namespace (ys.v0 or ys.v1) whose init set up this
+;; process, for the portable Clojure runtimes; nil under the ys runtime.
+(def umbrella (atom nil))
+
+;; The config map of that umbrella's major version (see
+;; yamlscript.manifest/config); nil before any init.
+(def manifest (atom nil))
 
 ;; Runtime variables. Under the ys runtime these are shadowed by SCI dynamic
 ;; vars of the same names; under plain Clojure runtimes ys.v0/init binds them.
@@ -97,7 +109,8 @@
   )
 
 
-(ns ys.v0.util)
+(ns yamlscript.util
+  (:require [yamlscript.reference :as reference]))
 
 (defn die
   "Throw a YAMLScript exception with a normalized trailing newline.
@@ -116,6 +129,10 @@
   `(try
      ~expr
      (catch #?(:glj go/any :default Exception) e# ~fallback)))
+
+(def reference-mark reference/mark)
+(def reference-positions reference/positions)
+(def reference-sibling reference/sibling)
 
 (defn backend
   "Resolve a backend library var at call time, so that Clojure runtimes
@@ -268,11 +285,11 @@
   )
 
 
-;; The ys.v0.re namespace defines the regex tokens shared between the YS
+;; The yamlscript.re namespace defines the regex tokens shared between the YS
 ;; standard library and the YS compiler. The compiler-only tokens live in
 ;; yamlscript.re, which composes over these.
 
-(ns ys.v0.re
+(ns yamlscript.re
   (:require
    [clojure.string :as str]))
 
@@ -288,7 +305,7 @@
           (fn [match]
             (str (var-get
                    (resolve
-                     (symbol (str "ys.v0.re/" (subs match 1)))))))))
+                     (symbol (str "yamlscript.re/" (subs match 1)))))))))
       (re-pattern rgx))))
 
 ;; Numeric literal tokens
@@ -325,13 +342,13 @@
   )
 
 
-;; The ys.v0.debug library defines a set of Clojure debugging functions.
+;; The yamlscript.debug library defines a set of Clojure debugging functions.
 
-(ns ys.v0.debug
+(ns yamlscript.debug
   (:require
    [clojure.string :as str]
-   [ys.v0.global :as global]
-   [ys.v0.util :as util])
+   [yamlscript.global :as global]
+   [yamlscript.util :as util])
   (:refer-clojure :exclude [YSC DBG PPP WWW XXX YYY ZZZ]))
 
 (def width 50)
@@ -553,16 +570,16 @@
   )
 
 
-;; The ys.v0.common namespace holds small helpers shared by the compiler,
+;; The yamlscript.common namespace holds small helpers shared by the compiler,
 ;; runtime, and module loader. The :glj reader conditional branches keep
 ;; it loadable on glojure, which has no java.io or ProcessHandle interop.
 
-(ns ys.v0.common
+(ns yamlscript.common
   (:require
    #?@(:glj [] :default [[clojure.java.io :as io]])
    [clojure.string :as str]
-   [ys.v0.debug]
-   [ys.v0.util :as util]))
+   [yamlscript.debug]
+   [yamlscript.util :as util]))
 
 (defn cwd
   "Return the current working directory."
@@ -686,15 +703,15 @@
   [x]
   (= (type x) regex-type))
 
-(intern 'clojure.core (with-meta 'TTT {:macro true}) @#'ys.v0.debug/TTT)
-(intern 'clojure.core 'YSC ys.v0.debug/YSC)
-(intern 'clojure.core 'YSC0 ys.v0.debug/YSC0)
-(intern 'clojure.core 'DBG ys.v0.debug/DBG)
-(intern 'clojure.core 'PPP ys.v0.debug/PPP)
-(intern 'clojure.core 'WWW ys.v0.debug/WWW)
-(intern 'clojure.core 'XXX ys.v0.debug/XXX)
-(intern 'clojure.core 'YYY ys.v0.debug/YYY)
-(intern 'clojure.core 'ZZZ ys.v0.debug/ZZZ)
+(intern 'clojure.core (with-meta 'TTT {:macro true}) @#'yamlscript.debug/TTT)
+(intern 'clojure.core 'YSC yamlscript.debug/YSC)
+(intern 'clojure.core 'YSC0 yamlscript.debug/YSC0)
+(intern 'clojure.core 'DBG yamlscript.debug/DBG)
+(intern 'clojure.core 'PPP yamlscript.debug/PPP)
+(intern 'clojure.core 'WWW yamlscript.debug/WWW)
+(intern 'clojure.core 'XXX yamlscript.debug/XXX)
+(intern 'clojure.core 'YYY yamlscript.debug/YYY)
+(intern 'clojure.core 'ZZZ yamlscript.debug/ZZZ)
 
 (comment
   )
@@ -705,10 +722,10 @@
 ;; lives in a private helper so its analysis is also deferred on
 ;; runtimes that analyze function bodies lazily.
 
-(ns ys.v0.csv
+(ns yamlscript.csv
   (:require
    [clojure.string :as str]
-   [ys.v0.util :as util])
+   [yamlscript.util :as util])
   (:refer-clojure :exclude [read]))
 
 (defn read-csv [s]
@@ -740,10 +757,10 @@
   )
 
 
-(ns ys.v0.dwim
+(ns yamlscript.dwim
   (:require
    [clojure.string :refer [escape replace]]
-   [ys.v0.common :as common :refer [chop re-find+ regex?]])
+   [yamlscript.common :as common :refer [chop re-find+ regex?]])
   (:refer-clojure :exclude [replace]))
 
 
@@ -858,10 +875,10 @@
 ;; The clj-yaml (SnakeYAML) backend resolves at call time so that Clojure
 ;; runtimes without it (like jolt) can still load this namespace.
 
-(ns ys.v0.yaml
+(ns yamlscript.yaml
   (:require
    [clojure.string :as str]
-   [ys.v0.util :as util])
+   [yamlscript.util :as util])
   (:refer-clojure :exclude [load]))
 
 ;; Alternate clj-yaml.core implementations (like jolt's libyaml based
@@ -922,11 +939,11 @@
   )
 
 
-(ns ys.v0.ext
+(ns yamlscript.ext
   (:require
    [clojure.string :as str]
-   [ys.v0.util :as util]
-   [ys.v0.yaml :as yaml]))
+   [yamlscript.util :as util]
+   [yamlscript.yaml :as yaml]))
 
 (defn yq [data cmd]
   (let [yaml (yaml/dump data)
@@ -986,10 +1003,10 @@
 ;; The babashka.http-client backend resolves at call time so that Clojure
 ;; runtimes without it (like jolt) can still load this namespace.
 
-(ns ys.v0.http
+(ns yamlscript.http
   (:require
-   [ys.v0.ext :as ext]
-   [ys.v0.util :as util])
+   [yamlscript.ext :as ext]
+   [yamlscript.util :as util])
   (:refer-clojure :exclude [get]))
 
 (defn- backend [name]
@@ -1017,9 +1034,9 @@
 ;; runtimes that can't load it (like jolt, currently) can still load
 ;; this namespace.
 
-(ns ys.v0.json
+(ns yamlscript.json
   (:require
-   [ys.v0.util :as util])
+   [yamlscript.util :as util])
   (:refer-clojure :exclude [load]))
 
 (defn load [str]
@@ -1036,28 +1053,73 @@
   )
 
 
-;; The ys.v0.manifest namespace is the single source of truth for what the
-;; YS runtime injects into user code. It is consumed by ys.v0/init (for
-;; babashka and JVM Clojure) and by yamlscript.runtime (for the SCI context
-;; inside the ys binary). It is pure data; no code.
+;; The yamlscript.manifest namespace is the single source of truth for what
+;; the YS runtime injects into user code. It is consumed by
+;; yamlscript.init/init (for babashka and JVM Clojure), by yamlscript.runtime
+;; (for the SCI contexts inside the ys binary) and by the Glojure runtime.
+;; It is data plus the few functions that read it.
+;;
+;; The namespaces are named by their yamlscript.* implementation. User code
+;; only ever sees the ys.v0.* and ys.v1.* layers over them (see
+;; yamlscript.layer). `defaults` rewrites the shared data below into the
+;; config map of one major version, and yamlscript.v0.manifest and
+;; yamlscript.v1.manifest hold those maps (edited where a major differs)
+;; in their `config` var, which `config` here looks up by name, so that
+;; shared code can read the surface of a major version without depending
+;; on its umbrella.
 
-(ns ys.v0.manifest)
+(ns yamlscript.manifest)
+
+;; The standard library namespaces that exist as ys.v0.X and ys.v1.X
+;; layers over yamlscript.X.
+(def layers
+  '[clj csv debug dwim ext fs http io ipc json pods pprint std taptest
+    util yaml ys])
+
+(defn umbrella
+  "The umbrella namespace symbol of a major version: ys.v0, ys.v1."
+  [major]
+  (symbol (str "ys.v" major)))
+
+(defn- rewrite [names form]
+  (cond
+    (symbol? form) (get names form form)
+    (vector? form) (mapv #(rewrite names %1) form)
+    (seq? form) (apply list (map #(rewrite names %1) form))
+    (map? form) (into {} (map (fn [[k v]]
+                                [(rewrite names k) (rewrite names v)]))
+                  form)
+    :else form))
+
+(defn layered
+  "Rewrite every yamlscript.X layer namespace symbol in form to the
+  umbrella's ys.vN.X. A nil umbrella leaves form alone."
+  [umbrella form]
+  (if umbrella
+    (rewrite
+      (into {}
+        (map (fn [layer]
+               [(symbol (str "yamlscript." layer))
+                (symbol (str umbrella "." layer))]))
+        layers)
+      form)
+    form))
 
 ;; Namespaces whose vars are referred into the user's namespace.
 ;; :all means every public var. Order matters: later wins on conflict.
 (def refers
-  '[[ys.v0.std :all]
-    [ys.v0.dwim :all]
-    [ys.v0.util [condf]]
-    [ys.v0.debug [DBG PPP TTT WWW XXX YYY ZZZ]]])
+  '[[yamlscript.std :all]
+    [yamlscript.dwim :all]
+    [yamlscript.util [condf]]
+    [yamlscript.debug [DBG PPP TTT WWW XXX YYY ZZZ]]])
 
-;; Runtime variables. ys.v0/init refers these from ys.v0.global and binds
-;; them; the ys runtime provides SCI dynamic vars of the same names.
+;; Runtime variables. yamlscript.init/init refers these from yamlscript.global and
+;; binds them; the ys runtime provides SCI dynamic vars of the same names.
 (def runtime-vars
   '[_ ARGS ARGV CWD DIR ENV FILE INC PUN RUN VERSION])
 
 ;; clojure.core functions that SCI does not provide but babashka and JVM
-;; Clojure do. The ys runtime adds these to its clojure.core; ys.v0/init
+;; Clojure do. The ys runtime adds these to its clojure.core; yamlscript.init/init
 ;; leaves them alone.
 (def sci-core-extras
   '[abs infinite? parse-double parse-long parse-uuid random-uuid NaN?])
@@ -1072,46 +1134,46 @@
   '[load use])
 
 ;; Namespaces that some Clojure runtimes lack (glojure bundles neither
-;; the clojure.* ones nor the babashka.fs backend that ys.v0.fs and
-;; ys.v0.taptest pull in). ys.v0 requires them via a guarded loop and
-;; only refers exports from the ones that loaded.
+;; the clojure.* ones nor the babashka.fs backend that yamlscript.fs and
+;; yamlscript.taptest pull in). The umbrellas require them via a guarded
+;; loop and only refer exports from the ones that loaded.
 (def optional-nses
   '[clojure.java.io
     clojure.math
     clojure.pprint
     clojure.set
     clojure.tools.cli
-    ys.v0.fs
-    ys.v0.taptest])
+    yamlscript.fs
+    yamlscript.taptest])
 
 ;; Public modules provided by the YS runtime. They are loaded only by an
 ;; explicit use. The values are their internal host namespaces.
 (def modules
-  '{ys.std     ys.v0.std
-    ys.clj     ys.v0.clj
-    ys.ys      ys.v0.ys
+  '{ys.std     yamlscript.std
+    ys.clj     yamlscript.clj
+    ys.ys      yamlscript.ys
     ys.cli     clojure.tools.cli
-    ys.csv     ys.v0.csv
-    ys.ext     ys.v0.ext
-    ys.fs      ys.v0.fs
-    ys.http    ys.v0.http
-    ys.io      ys.v0.io
-    ys.ipc     ys.v0.ipc
-    ys.json    ys.v0.json
+    ys.csv     yamlscript.csv
+    ys.ext     yamlscript.ext
+    ys.fs      yamlscript.fs
+    ys.http    yamlscript.http
+    ys.io      yamlscript.io
+    ys.ipc     yamlscript.ipc
+    ys.json    yamlscript.json
     ys.math    clojure.math
-    ys.pods    ys.v0.pods
-    ys.pprint  ys.v0.pprint
+    ys.pods    yamlscript.pods
+    ys.pprint  yamlscript.pprint
     ys.set     clojure.set
     ys.str     clojure.string
     ys.walk    clojure.walk
-    ys.yaml    ys.v0.yaml
-    ys.taptest ys.v0.taptest})
+    ys.yaml    yamlscript.yaml
+    ys.taptest yamlscript.taptest})
 
 (defn exported-syms
-  "Return the set of symbols that init will refer into the user
-  namespace. Namespaces this runtime could not load contribute
-  nothing."
-  []
+  "Return the set of symbols that init refers into the user namespace
+  for a (layered) refers vector. Namespaces this runtime could not load
+  contribute nothing."
+  [refers]
   (into #{}
     (mapcat (fn [[ns-sym syms]]
               (when (find-ns ns-sym)
@@ -1120,13 +1182,68 @@
                   syms))))
     refers))
 
+;; The per major version configs. Each key holds the data above rewritten
+;; for that major (see `defaults`), plus:
+;;
+;;   :umbrella-modules  the public modules that the umbrella import
+;;                      (`use: v0`, `use: v1`) aliases to their short names
+;;   :auto-aliases      the aliases every user namespace starts with
+;;                      (alias symbol to namespace symbol)
+;; The config maps are found by name rather than through a registry that
+;; the yamlscript.vN.manifest namespaces fill when they load: the Glojure
+;; AOT build snapshots var values and runs no load time side effects, so
+;; such a registry is empty inside a Gloat binary.
+(defn config
+  "The config map of a major version: the config var of its
+  yamlscript.vN.manifest namespace. Dies when that namespace cannot load
+  (a v0 only runtime asked for v1)."
+  [major]
+  (let [ns-sym (symbol (str "yamlscript.v" major ".manifest"))]
+    (or (try
+          (when-not (find-ns ns-sym)
+            (require ns-sym))
+          (some-> (ns-resolve ns-sym 'config) deref)
+          (catch Exception _ nil))
+      (throw
+        (ex-info (str "v" major " is not supported by this runtime")
+          {:major major})))))
+
+(defn umbrella-major
+  "The major version an umbrella import names (v0 and ys.v0 give 0),
+  or nil for any other module symbol."
+  [module]
+  (when (symbol? module)
+    (when-let [[_ major] (re-matches #"(?:ys\.)?v(\d+)" (str module))]
+      (read-string major))))
+
+(defn defaults
+  "The config map of a major version derived from the shared data:
+  every yamlscript.X layer name rewritten to the umbrella's ys.vN.X.
+  yamlscript.vN.manifest holds this map, edited where vN differs."
+  [major]
+  (let [umbrella (umbrella major)
+        layered* (fn [form] (layered umbrella form))]
+    {:major major
+     :umbrella umbrella
+     :refers (layered* refers)
+     :modules (layered* modules)
+     :optional-nses (layered* optional-nses)
+     :ys-ns (layered* 'yamlscript.ys)
+     :runtime-vars runtime-vars
+     :hidden-core hidden-core
+     :runtime-overrides runtime-overrides
+     :sci-core-extras sci-core-extras
+     :umbrella-modules (set (keys modules))
+     :auto-aliases {}}))
+
 (comment
   )
 
 
-(ns ys.v0.imports
+(ns yamlscript.imports
   (:require [clojure.string :as str]
-            [ys.v0.util :as util]))
+            [yamlscript.manifest :as manifest]
+            [yamlscript.util :as util]))
 
 (defn short-module? [module]
   "Return true for an unqualified, undotted module symbol."
@@ -1142,8 +1259,10 @@
     (assoc options :as module)
     options))
 
-(defn v0-imports
-  "Alias available, permitted standard modules without replacing aliases."
+(defn umbrella-imports
+  "The use forms of an umbrella import (`use: v0`, `use: v1`): alias the
+  available, permitted public modules to their short names, without
+  replacing aliases the namespace already has."
   [available aliases allowed]
   (for [module (sort available)
           :let [alias (symbol (subs (str module) 3))]
@@ -1161,8 +1280,7 @@
 
 (defn normalize-use-forms
   ([forms]
-   (normalize-use-forms
-     forms @(util/backend 'ys.v0.manifest/modules)))
+   (normalize-use-forms forms manifest/modules))
   ([forms public-modules]
    (let [forms (if (every? symbol? forms)
                  (map list forms)
@@ -1171,12 +1289,13 @@
        (fn [form]
          (let [[module & args] form]
            (cond
-             (contains? '#{v0 ys.v0} module)
-             (do
+             (manifest/umbrella-major module)
+             (let [major (manifest/umbrella-major module)]
                (when (seq args)
                  (util/die
-                   "The v0 umbrella import does not accept modifiers"))
-               (list 'ys.v0))
+                   (str "The v" major
+                     " umbrella import does not accept modifiers")))
+               (list (manifest/umbrella major)))
              (short-module? module)
              (let [public-module (symbol (str "ys." module))]
                (if (contains? public-modules public-module)
@@ -1188,21 +1307,21 @@
        forms))))
 
 
-;; The ys.v0.ys namespace is the standard library's bridge to the YS
+;; The yamlscript.ys namespace is the standard library's bridge to the YS
 ;; compiler and runtime. Under the ys runtime the real implementations are
 ;; installed into the hooks below. Under plain Clojure runtimes (babashka,
 ;; JVM Clojure) the compiler-dependent functions die with a clear message,
 ;; while the portable ones use plain Clojure implementations.
 
-(ns ys.v0.ys
+(ns yamlscript.ys
   (:require
    [clojure.string :as str]
-   [ys.v0.common :refer [get-yspath]]
-   [ys.v0.global :as global]
-   [ys.v0.manifest :as manifest]
-   [ys.v0.imports :as imports]
-   [ys.v0.re :as re]
-   [ys.v0.util :as util])
+   [yamlscript.common :refer [get-yspath]]
+   [yamlscript.global :as global]
+   [yamlscript.manifest :as manifest]
+   [yamlscript.imports :as imports]
+   [yamlscript.re :as re]
+   [yamlscript.util :as util])
   (:refer-clojure
    :exclude [compile
              eval
@@ -1212,6 +1331,12 @@
 (def hooks
   "Implementation hooks installed by the ys runtime."
   (atom {}))
+
+(defn- layered
+  "Rewrite yamlscript.* names to the layers of the umbrella that init set
+  up (ys.v0 or ys.v1); unchanged before any init."
+  [form]
+  (manifest/layered @global/umbrella form))
 
 (defn configured-modules []
   (when-let [value (System/getenv "YS_MODULES")]
@@ -1446,7 +1571,7 @@
   (check-module-access! module)
   (let [[kind spec] (or (:source options) [:yspath (get-yspath *file*)])]
     (if-let [host-namespace
-             (and (= kind :yspath) (manifest/modules module))]
+             (and (= kind :yspath) (get (layered manifest/modules) module))]
       (do
         (binding [*ns* target]
           (clojure.core/require host-namespace)
@@ -1536,23 +1661,25 @@
   (some options [:get :all :none :not]))
 
 (defn- clear-portable-std [target]
-  (doseq [[sym var] (ns-refers target)
-          :when (= 'ys.v0.std (some-> var meta :ns ns-name))]
-    (ns-unmap target sym)))
+  (let [stds #{'yamlscript.std (layered 'yamlscript.std)}]
+    (doseq [[sym var] (ns-refers target)
+            :when (stds (some-> var meta :ns ns-name))]
+      (ns-unmap target sym))))
 
 (defn normalize-use-forms [forms]
-  (imports/normalize-use-forms forms manifest/modules))
+  (imports/normalize-use-forms forms (layered manifest/modules)))
 
 (defn- portable-use [ns forms]
   (when-not (seq forms)
     (util/die "use requires at least one form"))
   (doseq [form forms]
-    (if (= 'ys.v0 (first form))
-      (when-let [imports (seq (imports/v0-imports
-          (into #{} (filter #(find-ns (manifest/modules %))
-                      (keys manifest/modules)))
-          (ns-aliases ns) (configured-modules)))]
-        (portable-use ns imports))
+    (if-let [major (manifest/umbrella-major (first form))]
+      (let [config (manifest/config major)]
+        (when-let [imports (seq (imports/umbrella-imports
+            (into #{} (filter #(find-ns (get (:modules config) %1))
+                        (:umbrella-modules config)))
+            (ns-aliases ns) (configured-modules)))]
+          (portable-use ns imports)))
       (let [module (first form)
             options (assoc
                       (imports/with-short-from-alias
@@ -1578,14 +1705,14 @@
   )
 
 
-(ns ys.v0.fs
+(ns yamlscript.fs
   (:require
    [babashka.fs :as fs]
    [clojure.java.io :as io]
    [clojure.string :as str])
   (:refer-clojure :exclude [abs empty? file-seq find read]))
 
-(def this 'ys.v0.fs)
+(def this 'yamlscript.fs)
 (def TRUE (constantly true))
 
 (defn- multi [func]
@@ -1704,9 +1831,9 @@
 
 ;; Stream I/O functions owned by the ys::io public module.
 
-(ns ys.v0.io
+(ns yamlscript.io
   (:require
-   [ys.v0.global :as global])
+   [yamlscript.global :as global])
   (:refer-clojure :exclude [print]))
 
 (defn err [& xs]
@@ -1744,11 +1871,11 @@
 
 ;; Process functions owned by the ys::ipc public module.
 
-(ns ys.v0.ipc
+(ns yamlscript.ipc
   (:require
    [clojure.string :as str]
-   [ys.v0.global :as global]
-   [ys.v0.util :as util]))
+   [yamlscript.global :as global]
+   [yamlscript.util :as util]))
 
 (defn- backend [name]
   (util/backend (symbol "babashka.process" name)))
@@ -1789,8 +1916,8 @@
   )
 
 
-(ns ys.v0.pods
-  (:require [ys.v0.ys :as ys]))
+(ns yamlscript.pods
+  (:require [yamlscript.ys :as ys]))
 
 (defn load-pod [& args]
   (apply ys/load-pod args))
@@ -1801,10 +1928,10 @@
 
 ;; Portable pretty printing for the ys::pprint public module.
 
-(ns ys.v0.pprint
+(ns yamlscript.pprint
   (:require
    [clojure.string :as str]
-   [ys.v0.global :as global]))
+   [yamlscript.global :as global]))
 
 (def ^:dynamic *right-margin* 72)
 (def ^:dynamic *miser-width* 40)
@@ -1960,24 +2087,24 @@
 
 ;; The :glj reader conditionals keep this namespace loadable on
 ;; glojure, which lacks the clojure.pprint/data namespaces, Java
-;; class imports and the babashka.fs backed ys.v0.fs namespace.
-(ns ys.v0.std
+;; class imports and the babashka.fs backed yamlscript.fs namespace.
+(ns yamlscript.std
   (:require
    #?@(:glj []
        :default [[clojure.data :as data]
-                 [ys.v0.fs :as fs]])
+                 [yamlscript.fs :as fs]])
    [clojure.math :as math]
    [clojure.set :as cset]
    [clojure.string :as str]
-   [ys.v0.common :as common :refer
+   [yamlscript.common :as common :refer
     [atom? re-find+ regex?]]
-   [ys.v0.ext :as ext]
-   [ys.v0.global :as global]
-   [ys.v0.io :as io]
-   [ys.v0.pprint :as pprint]
-   [ys.v0.re :as re]
-   [ys.v0.util :as util]
-   [ys.v0.ys :as ys])
+   [yamlscript.ext :as ext]
+   [yamlscript.global :as global]
+   [yamlscript.io :as io]
+   [yamlscript.pprint :as pprint]
+   [yamlscript.re :as re]
+   [yamlscript.util :as util]
+   [yamlscript.ys :as ys])
   #?@(:glj []
       :default [(:import java.security.MessageDigest
                          java.util.Base64)])
@@ -2006,12 +2133,12 @@
   (.encode (Base64/getEncoder) (.getBytes ^String S)))
 (defn base64 [S] (base64-encode S))
 
-(intern 'ys.v0.std 'blank? clojure.string/blank?)
-(intern 'ys.v0.std 'chomp clojure.string/trim-newline)
-(intern 'ys.v0.std 'chop common/chop)
-(intern 'ys.v0.std 'ends? clojure.string/ends-with?)
-(intern 'ys.v0.std 'escape clojure.string/escape)
-(intern 'ys.v0.std 'index clojure.string/index-of)
+(intern 'yamlscript.std 'blank? clojure.string/blank?)
+(intern 'yamlscript.std 'chomp clojure.string/trim-newline)
+(intern 'yamlscript.std 'chop common/chop)
+(intern 'yamlscript.std 'ends? clojure.string/ends-with?)
+(intern 'yamlscript.std 'escape clojure.string/escape)
+(intern 'yamlscript.std 'index clojure.string/index-of)
 
 (defn index [C x]
   (condf C
@@ -2031,7 +2158,7 @@
 
 (defn joins [Ss] (join " " Ss))
 
-(intern 'ys.v0.std 'lc clojure.string/lower-case)
+(intern 'yamlscript.std 'lc clojure.string/lower-case)
 
 (defn lines [S]
   (if (empty? S)
@@ -2051,8 +2178,8 @@
            (clojure.core/replace x y)))
   ([x y z] (clojure.string/replace x y z)))
 
-(intern 'ys.v0.std 'replace1 clojure.string/replace-first)
-(intern 'ys.v0.std 'rindex clojure.string/last-index-of)
+(intern 'yamlscript.std 'replace1 clojure.string/replace-first)
+(intern 'yamlscript.std 'rindex clojure.string/last-index-of)
 
 (defn split
   ([S]
@@ -2066,7 +2193,7 @@
          R (if (string? R) (re-pattern R) R)]
      (clojure.string/split S R))))
 
-(intern 'ys.v0.std 'starts? clojure.string/starts-with?)
+(intern 'yamlscript.std 'starts? clojure.string/starts-with?)
 
 (defn substr
   ([str off] (substr str off (- (count str) off)))
@@ -2093,12 +2220,12 @@
     (str/join "\n"
       (concat Ss (list "")))))
 
-(intern 'ys.v0.std 'trim clojure.string/trim)
-(intern 'ys.v0.std 'triml clojure.string/triml)
-(intern 'ys.v0.std 'trimr clojure.string/trimr)
+(intern 'yamlscript.std 'trim clojure.string/trim)
+(intern 'yamlscript.std 'triml clojure.string/triml)
+(intern 'yamlscript.std 'trimr clojure.string/trimr)
 
-(intern 'ys.v0.std 'uc clojure.string/upper-case)
-(intern 'ys.v0.std 'uc1 clojure.string/capitalize)
+(intern 'yamlscript.std 'uc clojure.string/upper-case)
+(intern 'yamlscript.std 'uc1 clojure.string/capitalize)
 
 (defn words [S]
   (clojure.string/split S #"\s+"))
@@ -2228,7 +2355,7 @@
   (apply omap
     (mapcat #(mapcat identity %1) maps)))
 
-(intern 'ys.v0.std '% omap)
+(intern 'yamlscript.std '% omap)
 
 (defn reverse [x]
   (condf x
@@ -2442,7 +2569,7 @@
      (when-not (ifn? f#) (util/die "Can't call(" (pr-str f#) ")"))
      (f# ~@xs)))
 
-(intern 'ys.v0.std 'die ys.v0.util/die)
+(intern 'yamlscript.std 'die yamlscript.util/die)
 
 (defmacro each [bindings & body]
   `(doall (for ~bindings (do ~@body))))
@@ -2562,9 +2689,9 @@
 ;; Shorter named alias functions
 ;;------------------------------------------------------------------------------
 
-(intern 'ys.v0.std 'a clojure.core/identity)
+(intern 'yamlscript.std 'a clojure.core/identity)
 
-(intern 'ys.v0.std 'len clojure.core/count)
+(intern 'yamlscript.std 'len clojure.core/count)
 
 
 ;;------------------------------------------------------------------------------
@@ -2758,23 +2885,23 @@
     nil? []
     (util/die "Can't convert " (or (type x) "nil") " to vector")))
 
-(intern 'ys.v0.std 'B to-bool)
-(intern 'ys.v0.std 'C to-char)
-(intern 'ys.v0.std 'F to-float)
-(intern 'ys.v0.std 'I to-int)
-(intern 'ys.v0.std 'K to-keyw)
-(intern 'ys.v0.std 'L to-list)
-(intern 'ys.v0.std 'M to-map)
-(intern 'ys.v0.std 'N to-num)
-(intern 'ys.v0.std 'O to-omap)
-(intern 'ys.v0.std 'S to-str)
-(intern 'ys.v0.std 'T to-type)
-(intern 'ys.v0.std 'V to-vec)
+(intern 'yamlscript.std 'B to-bool)
+(intern 'yamlscript.std 'C to-char)
+(intern 'yamlscript.std 'F to-float)
+(intern 'yamlscript.std 'I to-int)
+(intern 'yamlscript.std 'K to-keyw)
+(intern 'yamlscript.std 'L to-list)
+(intern 'yamlscript.std 'M to-map)
+(intern 'yamlscript.std 'N to-num)
+(intern 'yamlscript.std 'O to-omap)
+(intern 'yamlscript.std 'S to-str)
+(intern 'yamlscript.std 'T to-type)
+(intern 'yamlscript.std 'V to-vec)
 
-(intern 'ys.v0.std 'L+ list)
-(intern 'ys.v0.std 'M+ hash-map)
-(intern 'ys.v0.std 'O+ omap)
-(intern 'ys.v0.std 'V+ vector)
+(intern 'yamlscript.std 'L+ list)
+(intern 'yamlscript.std 'M+ hash-map)
+(intern 'yamlscript.std 'O+ omap)
+(intern 'yamlscript.std 'V+ vector)
 
 
 ;;------------------------------------------------------------------------------
@@ -2843,14 +2970,16 @@
   val)
 
 (defn _* [sym]
-  (or
-    (+merge (get @global/doc-anchors_ sym))
-    (util/die "1 Anchor not found: &" sym)))
+  (let [anchors @global/doc-anchors_]
+    (if (contains? anchors sym)
+      (+merge (get anchors sym))
+      (util/die "1 Anchor not found: &" sym))))
 
 (defn _** [sym]
-  (or
-    (+merge (get @global/stream-anchors_ sym))
-    (util/die "2 Anchor not found: &" sym)))
+  (let [anchors @global/stream-anchors_]
+    (if (contains? anchors sym)
+      (+merge (get anchors sym))
+      (util/die "2 Anchor not found: &" sym))))
 
 
 ;;------------------------------------------------------------------------------
@@ -3015,14 +3144,14 @@
 ;; Functions that the host Clojure runtime does not provide (babashka has no
 ;; compile, load or load-file) are skipped.
 
-(ns ys.v0.clj
+(ns yamlscript.clj
   (:refer-clojure :only [doseq intern ns-resolve var-get when-let]))
 
 (doseq [sym '[atom compile eval flush line-seq load load-file
               load-reader newline print printf println pr prn read read-line
               replace reverse set use]]
   (when-let [v (ns-resolve 'clojure.core sym)]
-    (intern 'ys.v0.clj sym (var-get v))))
+    (intern 'yamlscript.clj sym (var-get v))))
 
 
 (ns yamlscript.regex
@@ -3031,15 +3160,15 @@
 (defn compile [pattern]
   (re-pattern pattern))
 
-(ns ys.v0.taptest
+(ns yamlscript.taptest
   (:require
    [clojure.string :as str]
-   [ys.v0.util :as util]
-   [ys.v0.ys :as ys]
-   [ys.v0.yaml :as yaml]
-   [ys.v0.global :as global]
+   [yamlscript.util :as util]
+   [yamlscript.ys :as ys]
+   [yamlscript.yaml :as yaml]
+   [yamlscript.global :as global]
    [yamlscript.regex :as regex]
-   [ys.v0.common])
+   [yamlscript.common])
   (:refer-clojure
    :exclude [test]))
 
@@ -3283,77 +3412,171 @@
   )
 
 
-;; The ys.v0 namespace makes code compiled by `ys -T clj` (and the other
-;; code targets) runnable by plain Clojure runtimes like babashka, JVM
-;; Clojure, jolt and glojure. Compiled programs start with:
+;; The yamlscript.layer namespace builds the thin ys.v0.* and ys.v1.* layers
+;; over the shared yamlscript.* standard library. A layer namespace calls
+;; (inherit! 'ys.v1.std 'yamlscript.std) and then defines what differs in
+;; that major version. YS code only ever names the layers; yamlscript.* is
+;; an implementation detail.
 ;;
-;;   (ns main (:require ys.v0))
-;;   (ys.v0/init)
+;; inherit! interns a copy of every public var of the base namespace into
+;; the layer namespace, keeping the var metadata (so macros stay macros
+;; and docstrings and arglists survive). A var the layer defined itself
+;; is left alone, so overrides survive a refresh!. The runtimes that
+;; patch the base namespaces after loading (the Glojure runtime interns
+;; its native implementations into yamlscript.std) call refresh! afterwards
+;; so the layers see the patches.
 ;;
-;; init refers the full YS standard library into the calling namespace
-;; (silently replacing any clojure.core mappings, so no replace warnings),
-;; installs the YS runtime functions and binds the YS runtime variables.
+;; Dynamic vars are copied as dynamic vars, but a binding of the copy is
+;; not seen by base code that reads the original.
+
+(ns yamlscript.layer)
+
+;; The layers are found by name rather than through a registry that
+;; inherit! fills: the Glojure AOT build snapshots var values and runs no
+;; load time side effects, so such a registry is empty inside a Gloat
+;; binary.
+(defn layers
+  "Pairs of layer namespace symbol and base namespace symbol for every
+  loaded ys.vN.X layer over yamlscript.X."
+  []
+  (for [ns (all-ns)
+        :let [[_ name] (re-matches #"ys\.v\d+\.(.+)" (str (ns-name ns)))]
+        :when name
+        :let [base-sym (symbol (str "yamlscript." name))]
+        :when (find-ns base-sym)]
+    [(ns-name ns) base-sym]))
+
+(defn- layer-var?
+  "True when the mapping is a var interned in the layer itself."
+  [layer existing]
+  (and (var? existing)
+    (= (ns-name layer) (some-> existing meta :ns ns-name))))
+
+(defn- own-var?
+  "True when the layer defined this var itself (an override)."
+  [layer existing]
+  (and (layer-var? layer existing)
+    (not (::inherited (meta existing)))))
+
+(def ^:private source-keys
+  [:ns :name :file :line :column :end-line :end-column])
+
+(defn- inherit-var! [layer sym base-var]
+  (let [m (meta base-var)
+        existing (get (ns-map layer) sym)]
+    (when (and (bound? base-var) (not (own-var? layer existing)))
+      ;; A clojure.core refer (or class) of the same name goes silently:
+      (when (and existing (not (layer-var? layer existing)))
+        (ns-unmap layer sym))
+      (let [v (intern layer sym @base-var)]
+        (alter-meta! v merge
+          (apply dissoc m source-keys)
+          {::inherited true})
+        ;; SCI (babashka) and glojure read the flag from the :dynamic meta
+        ;; merged above; JVM Clojure needs the explicit call.
+        (when (:dynamic m)
+          #?(:bb nil
+             :clj (.setDynamic ^clojure.lang.Var v)
+             :default nil))
+        v))))
+
+(defn inherit!
+  "Make the layer namespace a copy of the base namespace: every public
+  var of base-sym is interned into layer-sym with its metadata. Vars the
+  layer already defined itself are kept."
+  [layer-sym base-sym]
+  (let [layer (create-ns layer-sym)]
+    (doseq [[sym base-var] (ns-publics base-sym)]
+      (inherit-var! layer sym base-var))
+    nil))
+
+(defn refresh!
+  "Re-inherit every loaded layer, picking up vars that were interned or
+  rebound in the base namespaces after the layers loaded."
+  []
+  (doseq [[layer-sym base-sym] (layers)]
+    (inherit! layer-sym base-sym)))
+
+(comment
+  )
+
+
+;; The yamlscript.init namespace holds the runtime setup shared by the ys.v0 and
+;; ys.v1 umbrella namespaces. Code compiled by `ys -T clj` (and the other
+;; code targets) starts with one of:
 ;;
-;; Under the SCI ys runtime this namespace is shadowed by a no-op stub.
-;; Under the Glojure ys runtime init detects the native runtime and is a no-op,
-;; so the same compiled code runs identically in both.
+;;   (ns main (:require ys.v0))    (ns main (:require ys.v1))
+;;   (ys.v0/init)                  (ys.v1/init)
+;;
+;; and each umbrella's init calls (yamlscript.init/init config VERSION opts)
+;; with the config map of its major version (see yamlscript.v0.manifest and
+;; yamlscript.v1.manifest). init refers the YS standard library into the
+;; calling namespace (silently replacing any clojure.core mappings, so no
+;; replace warnings), installs the YS runtime functions, adds the automatic
+;; aliases and binds the YS runtime variables. Nothing in here is version
+;; specific; the configs and the umbrellas carry the differences.
+;;
+;; The standard library lives in yamlscript.* with thin ys.v0.* and ys.v1.*
+;; layers on top (see yamlscript.layer). Each umbrella requires its own
+;; layers and init refers from them, so user code and user visible
+;; names only ever mention the layers.
+;;
+;; Under the SCI ys runtime the umbrellas are shadowed by no-op stubs.
+;; Under the Glojure ys runtime init detects the native runtime and is a
+;; no-op, so the same compiled code runs identically in both.
 ;;
 ;; Namespaces some runtimes lack (see manifest/optional-nses) load via
 ;; guarded requires.
 
-(ns ys.v0
+(ns yamlscript.init
   (:require
    [clojure.string :as str]
-   [clojure.walk]
-   [ys.v0.clj]
-   [ys.v0.common :as common]
-   [ys.v0.csv]
-   [ys.v0.debug]
-   [ys.v0.dwim]
-   [ys.v0.ext]
-   [ys.v0.global :as global]
-   [ys.v0.http]
-   [ys.v0.io]
-   [ys.v0.ipc]
-   [ys.v0.json]
-   [ys.v0.manifest :as manifest]
-   [ys.v0.pods]
-   [ys.v0.pprint]
-   [ys.v0.re :as re]
-   [ys.v0.std]
-   [ys.v0.util :as util]
-   [ys.v0.yaml]
-   [ys.v0.ys]))
+   [yamlscript.common :as common]
+   [yamlscript.global :as global]
+   [yamlscript.manifest :as manifest]
+   [yamlscript.re :as re]
+   [yamlscript.util :as util]))
 
-(def VERSION "0.3.6")
-
-;; Load what this runtime can provide of the optional namespaces:
-(doseq [ns-sym manifest/optional-nses]
-  (util/catching (require ns-sym) nil))
+(defn require-optional
+  "Load what this runtime can provide of the config's optional layers
+  (see manifest/optional-nses). The umbrellas call this at load time."
+  [config]
+  (doseq [ns-sym (:optional-nses config)]
+    (util/catching (require ns-sym) nil)))
 
 (defn- refer-exports
-  "Refer every manifest export into the target namespace. Symbols are
-  ns-unmapped first so clojure.core shadows replace silently. (Needs
+  "Refer every export of the config into the target namespace. Symbols
+  are ns-unmapped first so clojure.core shadows replace silently. (Needs
   glojure newer than 0.6.8, where ns-unmap was broken.)"
-  [target]
-  (doseq [sym (manifest/exported-syms)]
+  [target config]
+  (doseq [sym (manifest/exported-syms (:refers config))]
     (ns-unmap target sym))
-  (doseq [sym manifest/hidden-core]
+  (doseq [sym (:hidden-core config)]
     (ns-unmap target sym))
-  (doseq [[ns-sym syms] manifest/refers]
+  (doseq [[ns-sym syms] (:refers config)]
     (when (find-ns ns-sym)
       (if (= :all syms)
         (refer ns-sym)
         (refer ns-sym :only (vec syms)))))
   ;; The YS runtime overrides clojure.core load and use with YS versions.
-  (doseq [sym manifest/runtime-overrides]
+  (doseq [sym (:runtime-overrides config)]
     (ns-unmap target sym))
-  (refer 'ys.v0.ys :only '[load-file use] :rename '{load-file load}))
+  (refer (:ys-ns config)
+    :only '[load-file use] :rename '{load-file load}))
 
-(defn- refer-runtime-vars [target]
-  (doseq [sym manifest/runtime-vars]
+(defn- refer-runtime-vars [target config]
+  (doseq [sym (:runtime-vars config)]
     (ns-unmap target sym))
-  (refer 'ys.v0.global :only (vec manifest/runtime-vars)))
+  (refer 'yamlscript.global :only (vec (:runtime-vars config))))
+
+(defn- refer-auto-aliases
+  "Add the config's automatic aliases to the target namespace. An alias
+  the namespace already has is kept, so init stays idempotent."
+  [target config]
+  (doseq [[alias-sym ns-sym] (:auto-aliases config)
+          :when (and (find-ns ns-sym)
+                  (not (contains? (ns-aliases target) alias-sym)))]
+    (alias alias-sym ns-sym)))
 
 (defn- coerce-args
   "Coerce command line arguments the way the ys runtime does."
@@ -3394,7 +3617,7 @@
     (not-empty (System/getenv "HOSTNAME"))
     (not-empty (System/getenv "COMPUTERNAME"))))
 
-(defn- get-runtime-info []
+(defn- get-runtime-info [version]
   {:args (util/catching (common/get-cmd-args) [])
    :arch (normalize-arch (System/getProperty "os.arch"))
    :bin (util/catching (common/get-cmd-bin) nil)
@@ -3403,13 +3626,13 @@
    :pid (util/catching (common/get-cmd-pid) nil)
    :versions {:clojure #?(:glj (str "glojure " *glojure-version*)
                           :default (clojure-version))
-              :yamlscript VERSION}
+              :yamlscript version}
    :yspath (util/catching (common/get-cmd-path) nil)})
 
 (defn- set-var! [v value]
   (alter-var-root v (constantly value)))
 
-(defn- bind-runtime-vars []
+(defn- bind-runtime-vars [version]
   (let [file (if (and *file* (not= *file* "NO_SOURCE_PATH"))
                (common/abspath *file*)
                (common/abspath "NO-NAME"))
@@ -3421,25 +3644,537 @@
     (set-var! #'global/ENV (into {} (System/getenv)))
     (set-var! #'global/FILE file)
     (set-var! #'global/INC (common/get-yspath file))
-    (set-var! #'global/RUN (get-runtime-info))
-    (set-var! #'global/VERSION VERSION)
+    (set-var! #'global/RUN (get-runtime-info version))
+    (set-var! #'global/VERSION version)
     (global/reset-env nil)))
 
 (defn init
-  "Set up the calling namespace to run YS compiled code."
+  "Set up the calling namespace to run YS compiled code. The umbrella
+  namespace (ys.v0 or ys.v1) passes the config map of its major version,
+  its VERSION and the opts given to its init; opts :v is the version of
+  the ys that compiled the code, which only warns on a mismatch."
+  [config version opts]
+  (when-not (find-ns 'yamlscript.glojure-runtime)
+    (let [target *ns*]
+      (reset! global/manifest config)
+      (reset! global/umbrella (:umbrella config))
+      (refer-exports target config)
+      (refer-runtime-vars target config)
+      (refer-auto-aliases target config)
+      (bind-runtime-vars version)
+      (when-let [v (:v opts)]
+        (when (not= v version)
+          (binding [*out* *err*]
+            (println (str "WARNING: code compiled by ys " v
+                       " running with " (:umbrella config) " "
+                       version)))))))
+  nil)
+
+(comment
+  )
+
+
+;; The runtime surface of YS v0: what ys.v0/init refers into user code,
+;; the public modules, the umbrella import and the automatic aliases.
+;; It is the shared yamlscript.manifest data rewritten to the ys.v0.*
+;; layers, with no v0 specific edits.
+
+(ns yamlscript.v0.manifest
+  (:require [yamlscript.manifest :as base]))
+
+(def config
+  (base/defaults 0))
+
+(comment
+  )
+
+
+;; The ys.v0.clj namespace is the YS v0 layer over yamlscript.clj.
+;; See yamlscript.layer. Definitions that differ in v0 go below inherit!.
+
+(ns ys.v0.clj
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.clj]))
+
+(layer/inherit! 'ys.v0.clj 'yamlscript.clj)
+
+
+;; The ys.v0.csv namespace is the YS v0 layer over yamlscript.csv.
+;; See yamlscript.layer. Definitions that differ in v0 go below inherit!.
+
+(ns ys.v0.csv
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.csv]))
+
+(layer/inherit! 'ys.v0.csv 'yamlscript.csv)
+
+
+;; The ys.v0.debug namespace is the YS v0 layer over yamlscript.debug.
+;; See yamlscript.layer. Definitions that differ in v0 go below inherit!.
+
+(ns ys.v0.debug
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.debug]))
+
+(layer/inherit! 'ys.v0.debug 'yamlscript.debug)
+
+
+;; The ys.v0.dwim namespace is the YS v0 layer over yamlscript.dwim.
+;; See yamlscript.layer. Definitions that differ in v0 go below inherit!.
+
+(ns ys.v0.dwim
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.dwim]))
+
+(layer/inherit! 'ys.v0.dwim 'yamlscript.dwim)
+
+
+;; The ys.v0.ext namespace is the YS v0 layer over yamlscript.ext.
+;; See yamlscript.layer. Definitions that differ in v0 go below inherit!.
+
+(ns ys.v0.ext
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.ext]))
+
+(layer/inherit! 'ys.v0.ext 'yamlscript.ext)
+
+
+;; The ys.v0.fs namespace is the YS v0 layer over yamlscript.fs.
+;; See yamlscript.layer. Definitions that differ in v0 go below inherit!.
+
+(ns ys.v0.fs
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.fs]))
+
+(layer/inherit! 'ys.v0.fs 'yamlscript.fs)
+
+
+;; The ys.v0.http namespace is the YS v0 layer over yamlscript.http.
+;; See yamlscript.layer. Definitions that differ in v0 go below inherit!.
+
+(ns ys.v0.http
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.http]))
+
+(layer/inherit! 'ys.v0.http 'yamlscript.http)
+
+
+;; The ys.v0.io namespace is the YS v0 layer over yamlscript.io.
+;; See yamlscript.layer. Definitions that differ in v0 go below inherit!.
+
+(ns ys.v0.io
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.io]))
+
+(layer/inherit! 'ys.v0.io 'yamlscript.io)
+
+
+;; The ys.v0.ipc namespace is the YS v0 layer over yamlscript.ipc.
+;; See yamlscript.layer. Definitions that differ in v0 go below inherit!.
+
+(ns ys.v0.ipc
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.ipc]))
+
+(layer/inherit! 'ys.v0.ipc 'yamlscript.ipc)
+
+
+;; The ys.v0.json namespace is the YS v0 layer over yamlscript.json.
+;; See yamlscript.layer. Definitions that differ in v0 go below inherit!.
+
+(ns ys.v0.json
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.json]))
+
+(layer/inherit! 'ys.v0.json 'yamlscript.json)
+
+
+;; The ys.v0.pods namespace is the YS v0 layer over yamlscript.pods.
+;; See yamlscript.layer. Definitions that differ in v0 go below inherit!.
+
+(ns ys.v0.pods
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.pods]))
+
+(layer/inherit! 'ys.v0.pods 'yamlscript.pods)
+
+
+;; The ys.v0.pprint namespace is the YS v0 layer over yamlscript.pprint.
+;; See yamlscript.layer. Definitions that differ in v0 go below inherit!.
+
+(ns ys.v0.pprint
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.pprint]))
+
+(layer/inherit! 'ys.v0.pprint 'yamlscript.pprint)
+
+
+;; The ys.v0.std namespace is the YS v0 layer over yamlscript.std.
+;; See yamlscript.layer. Definitions that differ in v0 go below inherit!.
+
+(ns ys.v0.std
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.std]))
+
+(layer/inherit! 'ys.v0.std 'yamlscript.std)
+
+
+;; The ys.v0.taptest namespace is the YS v0 layer over yamlscript.taptest.
+;; See yamlscript.layer. Definitions that differ in v0 go below inherit!.
+
+(ns ys.v0.taptest
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.taptest]))
+
+(layer/inherit! 'ys.v0.taptest 'yamlscript.taptest)
+
+
+;; The ys.v0.util namespace is the YS v0 layer over yamlscript.util.
+;; See yamlscript.layer. Definitions that differ in v0 go below inherit!.
+
+(ns ys.v0.util
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.util]))
+
+(layer/inherit! 'ys.v0.util 'yamlscript.util)
+
+
+;; The ys.v0.yaml namespace is the YS v0 layer over yamlscript.yaml.
+;; See yamlscript.layer. Definitions that differ in v0 go below inherit!.
+
+(ns ys.v0.yaml
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.yaml]))
+
+(layer/inherit! 'ys.v0.yaml 'yamlscript.yaml)
+
+
+;; The ys.v0.ys namespace is the YS v0 layer over yamlscript.ys.
+;; See yamlscript.layer. Definitions that differ in v0 go below inherit!.
+
+(ns ys.v0.ys
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.ys]))
+
+(layer/inherit! 'ys.v0.ys 'yamlscript.ys)
+
+
+;; The ys.v0 namespace makes code compiled by `ys -T clj` (and the other
+;; code targets) runnable by plain Clojure runtimes like babashka, JVM
+;; Clojure, jolt and glojure. Compiled v0 programs start with:
+;;
+;;   (ns main (:require ys.v0))
+;;   (ys.v0/init)
+;;
+;; The setup itself lives in yamlscript.init, shared with ys.v1; this
+;; namespace adds the v0 version, the v0 manifest (the runtime surface,
+;; see yamlscript.v0.manifest) and requires the ys.v0.* layers (see
+;; yamlscript.layer).
+
+(ns ys.v0
+  (:require
+   [yamlscript.init :as base]
+   [yamlscript.v0.manifest :as manifest]
+   [ys.v0.clj]
+   [ys.v0.csv]
+   [ys.v0.debug]
+   [ys.v0.dwim]
+   [ys.v0.ext]
+   [ys.v0.http]
+   [ys.v0.io]
+   [ys.v0.ipc]
+   [ys.v0.json]
+   [ys.v0.pods]
+   [ys.v0.pprint]
+   [ys.v0.std]
+   [ys.v0.util]
+   [ys.v0.yaml]
+   [ys.v0.ys]))
+
+;; The layers some runtimes cannot load (fs, taptest):
+(base/require-optional manifest/config)
+
+(def VERSION "0.3.7")
+
+(defn init
+  "Set up the calling namespace to run YS v0 compiled code."
   ([] (init nil))
-  ([opts]
-   (when-not (find-ns 'yamlscript.glojure-runtime)
-     (let [target *ns*]
-       (refer-exports target)
-       (refer-runtime-vars target)
-       (bind-runtime-vars)
-       (when-let [v (:v opts)]
-         (when (not= v VERSION)
-           (binding [*out* *err*]
-             (println (str "WARNING: code compiled by ys " v
-                        " running with ys.v0 " VERSION)))))))
-   nil))
+  ([opts] (base/init manifest/config VERSION opts)))
+
+(comment
+  )
+
+
+;; The runtime surface of YS v1: what ys.v1/init refers into user code,
+;; the public modules, the umbrella import and the automatic aliases.
+;; It is the shared yamlscript.manifest data rewritten to the ys.v1.*
+;; layers. Every v1 difference is an edit of that map here, so that the
+;; engines stay version neutral.
+
+(ns yamlscript.v1.manifest
+  (:require [yamlscript.manifest :as base]))
+
+;; What v1 changes from the shared defaults:
+;;
+;; - The umbrella import (`use: v1`, automatic for `ys -e` code) aliases
+;;   only std, str and math. Every other public module (json, yaml, fs,
+;;   io, http, ipc, cli, csv, pods, pprint, set, walk, taptest...) needs
+;;   its own use.
+;; - Every user namespace starts with the `core` alias for clojure.core.
+(def config
+  (assoc (base/defaults 1)
+    :umbrella-modules '#{ys.std ys.str ys.math}
+    :auto-aliases '{core clojure.core}))
+
+(comment
+  )
+
+
+;; The ys.v1.clj namespace is the YS v1 layer over yamlscript.clj.
+;; See yamlscript.layer. Definitions that differ in v1 go below inherit!.
+
+(ns ys.v1.clj
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.clj]))
+
+(layer/inherit! 'ys.v1.clj 'yamlscript.clj)
+
+
+;; The ys.v1.csv namespace is the YS v1 layer over yamlscript.csv.
+;; See yamlscript.layer. Definitions that differ in v1 go below inherit!.
+
+(ns ys.v1.csv
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.csv]))
+
+(layer/inherit! 'ys.v1.csv 'yamlscript.csv)
+
+
+;; The ys.v1.debug namespace is the YS v1 layer over yamlscript.debug.
+;; See yamlscript.layer. Definitions that differ in v1 go below inherit!.
+
+(ns ys.v1.debug
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.debug]))
+
+(layer/inherit! 'ys.v1.debug 'yamlscript.debug)
+
+
+;; The ys.v1.dwim namespace is the YS v1 layer over yamlscript.dwim.
+;; See yamlscript.layer. Definitions that differ in v1 go below inherit!.
+
+(ns ys.v1.dwim
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.dwim]))
+
+(layer/inherit! 'ys.v1.dwim 'yamlscript.dwim)
+
+
+;; The ys.v1.ext namespace is the YS v1 layer over yamlscript.ext.
+;; See yamlscript.layer. Definitions that differ in v1 go below inherit!.
+
+(ns ys.v1.ext
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.ext]))
+
+(layer/inherit! 'ys.v1.ext 'yamlscript.ext)
+
+
+;; The ys.v1.fs namespace is the YS v1 layer over yamlscript.fs.
+;; See yamlscript.layer. Definitions that differ in v1 go below inherit!.
+
+(ns ys.v1.fs
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.fs]))
+
+(layer/inherit! 'ys.v1.fs 'yamlscript.fs)
+
+
+;; The ys.v1.http namespace is the YS v1 layer over yamlscript.http.
+;; See yamlscript.layer. Definitions that differ in v1 go below inherit!.
+
+(ns ys.v1.http
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.http]))
+
+(layer/inherit! 'ys.v1.http 'yamlscript.http)
+
+
+;; The ys.v1.io namespace is the YS v1 layer over yamlscript.io.
+;; See yamlscript.layer. Definitions that differ in v1 go below inherit!.
+
+(ns ys.v1.io
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.io]))
+
+(layer/inherit! 'ys.v1.io 'yamlscript.io)
+
+
+;; The ys.v1.ipc namespace is the YS v1 layer over yamlscript.ipc.
+;; See yamlscript.layer. Definitions that differ in v1 go below inherit!.
+
+(ns ys.v1.ipc
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.ipc]))
+
+(layer/inherit! 'ys.v1.ipc 'yamlscript.ipc)
+
+
+;; The ys.v1.json namespace is the YS v1 layer over yamlscript.json.
+;; See yamlscript.layer. Definitions that differ in v1 go below inherit!.
+
+(ns ys.v1.json
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.json]))
+
+(layer/inherit! 'ys.v1.json 'yamlscript.json)
+
+
+;; The ys.v1.pods namespace is the YS v1 layer over yamlscript.pods.
+;; See yamlscript.layer. Definitions that differ in v1 go below inherit!.
+
+(ns ys.v1.pods
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.pods]))
+
+(layer/inherit! 'ys.v1.pods 'yamlscript.pods)
+
+
+;; The ys.v1.pprint namespace is the YS v1 layer over yamlscript.pprint.
+;; See yamlscript.layer. Definitions that differ in v1 go below inherit!.
+
+(ns ys.v1.pprint
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.pprint]))
+
+(layer/inherit! 'ys.v1.pprint 'yamlscript.pprint)
+
+
+;; The ys.v1.std namespace is the YS v1 layer over yamlscript.std.
+;; See yamlscript.layer. Definitions that differ in v1 go below inherit!.
+
+(ns ys.v1.std
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.std]))
+
+(layer/inherit! 'ys.v1.std 'yamlscript.std)
+
+
+;; The ys.v1.taptest namespace is the YS v1 layer over yamlscript.taptest.
+;; See yamlscript.layer. Definitions that differ in v1 go below inherit!.
+
+(ns ys.v1.taptest
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.taptest]))
+
+(layer/inherit! 'ys.v1.taptest 'yamlscript.taptest)
+
+
+;; The ys.v1.util namespace is the YS v1 layer over yamlscript.util.
+;; See yamlscript.layer. Definitions that differ in v1 go below inherit!.
+
+(ns ys.v1.util
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.util]))
+
+(layer/inherit! 'ys.v1.util 'yamlscript.util)
+
+
+;; The ys.v1.yaml namespace is the YS v1 layer over yamlscript.yaml.
+;; See yamlscript.layer. Definitions that differ in v1 go below inherit!.
+
+(ns ys.v1.yaml
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.yaml]))
+
+(layer/inherit! 'ys.v1.yaml 'yamlscript.yaml)
+
+
+;; The ys.v1.ys namespace is the YS v1 layer over yamlscript.ys.
+;; See yamlscript.layer. Definitions that differ in v1 go below inherit!.
+
+(ns ys.v1.ys
+  (:require
+   [yamlscript.layer :as layer]
+   [yamlscript.ys]))
+
+(layer/inherit! 'ys.v1.ys 'yamlscript.ys)
+
+
+;; The ys.v1 namespace makes code compiled by a v1 `ys -T clj` (and the
+;; other code targets) runnable by plain Clojure runtimes like babashka,
+;; JVM Clojure, jolt and glojure. Compiled v1 programs start with:
+;;
+;;   (ns main (:require ys.v1))
+;;   (ys.v1/init)
+;;
+;; The setup itself lives in yamlscript.init, shared with ys.v0; this
+;; namespace adds the v1 version, the v1 manifest (the runtime surface,
+;; see yamlscript.v1.manifest, where the v1 differences land) and
+;; requires the ys.v1.* layers (see yamlscript.layer).
+
+(ns ys.v1
+  (:require
+   [yamlscript.init :as base]
+   [yamlscript.v1.manifest :as manifest]
+   [ys.v1.clj]
+   [ys.v1.csv]
+   [ys.v1.debug]
+   [ys.v1.dwim]
+   [ys.v1.ext]
+   [ys.v1.http]
+   [ys.v1.io]
+   [ys.v1.ipc]
+   [ys.v1.json]
+   [ys.v1.pods]
+   [ys.v1.pprint]
+   [ys.v1.std]
+   [ys.v1.util]
+   [ys.v1.yaml]
+   [ys.v1.ys]))
+
+;; The layers some runtimes cannot load (fs, taptest):
+(base/require-optional manifest/config)
+
+(def VERSION "1.0.0-alpha.1")
+
+(defn init
+  "Set up the calling namespace to run YS v1 compiled code."
+  ([] (init nil))
+  ([opts] (base/init manifest/config VERSION opts)))
 
 (comment
   )

@@ -4,7 +4,6 @@ package csv
 
 import (
 	fmt "fmt"
-	streams4 "github.com/glojurelang/glojure/pkg/javacompat/streams"
 	lang "github.com/glojurelang/glojure/pkg/lang"
 	runtime "github.com/glojurelang/glojure/pkg/runtime"
 	reflect "reflect"
@@ -16,8 +15,7 @@ var aotDirectFn1 lang.FnFunc1
 var aotDirectFn2 lang.FnFunc1
 var aotDirectFn3 lang.FnFunc1
 var aotDirectFn4 lang.FnFunc1
-var aotDirectFn5 lang.FnFunc3
-var aotDirectFn6 lang.FnFunc1
+var aotDirectFn5 lang.FnFunc1
 
 func aotLinkFn1(vr *lang.Var) lang.FnFunc1 {
 	if vr.IsBound() {
@@ -46,6 +44,35 @@ func aotLinkBoundFn1(vr *lang.Var) lang.FnFunc1 {
 		return fixed.Invoke1
 	}
 	return func(p0 any) any { return lang.Apply1(fn, p0) }
+}
+
+func aotLinkFn3(vr *lang.Var) lang.FnFunc3 {
+	if vr.IsBound() {
+		return aotLinkBoundFn3(vr)
+	}
+	var linked atomic.Pointer[lang.FnFunc3]
+	return func(p0 any, p1 any, p2 any) any {
+		if fn := linked.Load(); fn != nil {
+			return (*fn)(p0, p1, p2)
+		}
+		if !vr.IsBound() {
+			return lang.Apply3(checkDerefVar(vr), p0, p1, p2)
+		}
+		fn := aotLinkBoundFn3(vr)
+		linked.Store(&fn)
+		return fn(p0, p1, p2)
+	}
+}
+
+func aotLinkBoundFn3(vr *lang.Var) lang.FnFunc3 {
+	fn := checkDerefVar(vr)
+	if direct, ok := lang.DirectFn3(fn); ok {
+		return direct
+	}
+	if fixed, ok := fn.(lang.FixedArityFn3); ok {
+		return fixed.Invoke3
+	}
+	return func(p0 any, p1 any, p2 any) any { return lang.Apply3(fn, p0, p1, p2) }
 }
 
 func init() {
@@ -79,21 +106,20 @@ func LoadNS() {
 	sym_clojure_DOT_data_DOT_csv_SLASH_write_DASH_csv := lang.NewSymbolUnchecked("clojure.data.csv/write-csv")
 	sym_clojure_DOT_string := lang.NewSymbolUnchecked("clojure.string")
 	sym_data := lang.NewSymbolUnchecked("data")
+	sym_layer := lang.NewSymbolUnchecked("layer")
 	sym_read := lang.NewSymbolUnchecked("read")
 	sym_read_DASH_csv := lang.NewSymbolUnchecked("read-csv")
 	sym_read_DASH_tsv := lang.NewSymbolUnchecked("read-tsv")
 	sym_s := lang.NewSymbolUnchecked("s")
-	sym_sep := lang.NewSymbolUnchecked("sep")
-	sym_str := lang.NewSymbolUnchecked("str")
 	sym_trim_DASH_newline := lang.NewSymbolUnchecked("trim-newline")
-	sym_util := lang.NewSymbolUnchecked("util")
 	sym_write := lang.NewSymbolUnchecked("write")
 	sym_write_DASH_csv := lang.NewSymbolUnchecked("write-csv")
-	sym_write_DASH_fn := lang.NewSymbolUnchecked("write-fn")
 	sym_write_DASH_str := lang.NewSymbolUnchecked("write-str")
 	sym_write_DASH_tsv := lang.NewSymbolUnchecked("write-tsv")
+	sym_yamlscript_DOT_csv := lang.NewSymbolUnchecked("yamlscript.csv")
+	sym_yamlscript_DOT_layer := lang.NewSymbolUnchecked("yamlscript.layer")
+	sym_yamlscript_DOT_util := lang.NewSymbolUnchecked("yamlscript.util")
 	sym_ys_DOT_v0_DOT_csv := lang.NewSymbolUnchecked("ys.v0.csv")
-	sym_ys_DOT_v0_DOT_util := lang.NewSymbolUnchecked("ys.v0.util")
 	kw_arglists := lang.NewKeyword("arglists")
 	kw_column := lang.NewKeyword("column")
 	kw_end_DASH_column := lang.NewKeyword("end-column")
@@ -101,12 +127,18 @@ func LoadNS() {
 	kw_file := lang.NewKeyword("file")
 	kw_line := lang.NewKeyword("line")
 	kw_ns := lang.NewKeyword("ns")
-	kw_private := lang.NewKeyword("private")
 	kw_separator := lang.NewKeyword("separator")
-	// var clojure.core/str
-	var_clojure_DOT_core_str := lang.InternVarName(sym_clojure_DOT_core, sym_str)
+	kw_yamlscript_DOT_layer_SLASH_inherited := lang.NewKeyword("yamlscript.layer/inherited")
 	// var clojure.string/trim-newline
 	var_clojure_DOT_string_trim_DASH_newline := lang.InternVarName(sym_clojure_DOT_string, sym_trim_DASH_newline)
+	// var yamlscript.csv/read-csv
+	var_yamlscript_DOT_csv_read_DASH_csv := lang.InternVarName(sym_yamlscript_DOT_csv, sym_read_DASH_csv)
+	// var yamlscript.csv/write-csv
+	var_yamlscript_DOT_csv_write_DASH_csv := lang.InternVarName(sym_yamlscript_DOT_csv, sym_write_DASH_csv)
+	// var yamlscript.csv/write-str
+	var_yamlscript_DOT_csv_write_DASH_str := lang.InternVarName(sym_yamlscript_DOT_csv, sym_write_DASH_str)
+	// var yamlscript.util/backend
+	var_yamlscript_DOT_util_backend := lang.InternVarName(sym_yamlscript_DOT_util, sym_backend)
 	// var ys.v0.csv/read
 	var_ys_DOT_v0_DOT_csv_read := lang.InternVarName(sym_ys_DOT_v0_DOT_csv, sym_read)
 	// var ys.v0.csv/read-csv
@@ -117,15 +149,13 @@ func LoadNS() {
 	var_ys_DOT_v0_DOT_csv_write := lang.InternVarName(sym_ys_DOT_v0_DOT_csv, sym_write)
 	// var ys.v0.csv/write-csv
 	var_ys_DOT_v0_DOT_csv_write_DASH_csv := lang.InternVarName(sym_ys_DOT_v0_DOT_csv, sym_write_DASH_csv)
-	// var ys.v0.csv/write-str
-	var_ys_DOT_v0_DOT_csv_write_DASH_str := lang.InternVarName(sym_ys_DOT_v0_DOT_csv, sym_write_DASH_str)
 	// var ys.v0.csv/write-tsv
 	var_ys_DOT_v0_DOT_csv_write_DASH_tsv := lang.InternVarName(sym_ys_DOT_v0_DOT_csv, sym_write_DASH_tsv)
-	// var ys.v0.util/backend
-	var_ys_DOT_v0_DOT_util_backend := lang.InternVarName(sym_ys_DOT_v0_DOT_util, sym_backend)
-	aotExternalFn0 := aotLinkFn1(var_ys_DOT_v0_DOT_util_backend)
-	aotExternalFn1 := aotLinkFn1(var_clojure_DOT_string_trim_DASH_newline)
-	aotExternalFn2 := aotLinkFn1(var_clojure_DOT_core_str)
+	aotExternalFn0 := aotLinkFn1(var_yamlscript_DOT_csv_read_DASH_csv)
+	aotExternalFn1 := aotLinkFn1(var_yamlscript_DOT_util_backend)
+	aotExternalFn2 := aotLinkFn1(var_clojure_DOT_string_trim_DASH_newline)
+	aotExternalFn3 := aotLinkFn1(var_yamlscript_DOT_csv_write_DASH_csv)
+	aotExternalFn4 := aotLinkFn3(var_yamlscript_DOT_csv_write_DASH_str)
 	// reference fmt to avoid unused import error
 	_ = fmt.Printf
 	// reference reflect to avoid unused import error
@@ -209,8 +239,7 @@ func LoadNS() {
 			"throw-if",
 		})
 	}
-	ns.AddAlias(sym_str, lang.FindOrCreateNamespace(sym_clojure_DOT_string))
-	ns.AddAlias(sym_util, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_util))
+	ns.AddAlias(sym_layer, lang.FindOrCreateNamespace(sym_yamlscript_DOT_layer))
 	// read
 	{
 		tmp0 := sym_read
@@ -218,13 +247,13 @@ func LoadNS() {
 		tmp1 = lang.FnFunc1(func(p0 any) any {
 			v2 := p0
 			_ = v2
-			tmp3 := aotDirectFn1(v2)
+			tmp3 := aotExternalFn0(v2)
 			return tmp3
 		})
 		aotDirectFn0 = tmp1
 		var_ys_DOT_v0_DOT_csv_read = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_csv_read.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/csv.clj", kw_line, int(34), kw_column, int(7), kw_end_DASH_line, int(34), kw_end_DASH_column, int(10), kw_arglists, lang.NewList(lang.NewVector(sym_s)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_csv))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/csv.clj", kw_line, int(34), kw_column, int(7), kw_end_DASH_line, int(34), kw_end_DASH_column, int(10), kw_arglists, lang.NewList(lang.NewVector(sym_s)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_csv), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 	// read-csv
@@ -234,15 +263,15 @@ func LoadNS() {
 		tmp1 = lang.FnFunc1(func(p0 any) any {
 			v2 := p0
 			_ = v2
-			tmp3 := aotExternalFn0(sym_clojure_DOT_data_DOT_csv_SLASH_read_DASH_csv)
-			tmp4 := aotExternalFn1(v2)
+			tmp3 := aotExternalFn1(sym_clojure_DOT_data_DOT_csv_SLASH_read_DASH_csv)
+			tmp4 := aotExternalFn2(v2)
 			tmp5 := lang.Apply3(tmp3, tmp4, kw_separator, lang.NewChar(44))
 			return tmp5
 		})
 		aotDirectFn1 = tmp1
 		var_ys_DOT_v0_DOT_csv_read_DASH_csv = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_csv_read_DASH_csv.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/csv.clj", kw_line, int(15), kw_column, int(7), kw_end_DASH_line, int(15), kw_end_DASH_column, int(14), kw_arglists, lang.NewList(lang.NewVector(sym_s)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_csv))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/csv.clj", kw_line, int(15), kw_column, int(7), kw_end_DASH_line, int(15), kw_end_DASH_column, int(14), kw_arglists, lang.NewList(lang.NewVector(sym_s)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_csv), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 	// read-tsv
@@ -252,15 +281,15 @@ func LoadNS() {
 		tmp1 = lang.FnFunc1(func(p0 any) any {
 			v2 := p0
 			_ = v2
-			tmp3 := aotExternalFn0(sym_clojure_DOT_data_DOT_csv_SLASH_read_DASH_csv)
-			tmp4 := aotExternalFn1(v2)
+			tmp3 := aotExternalFn1(sym_clojure_DOT_data_DOT_csv_SLASH_read_DASH_csv)
+			tmp4 := aotExternalFn2(v2)
 			tmp5 := lang.Apply3(tmp3, tmp4, kw_separator, lang.NewChar(9))
 			return tmp5
 		})
 		aotDirectFn2 = tmp1
 		var_ys_DOT_v0_DOT_csv_read_DASH_tsv = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_csv_read_DASH_tsv.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/csv.clj", kw_line, int(19), kw_column, int(7), kw_end_DASH_line, int(19), kw_end_DASH_column, int(14), kw_arglists, lang.NewList(lang.NewVector(sym_s)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_csv))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/csv.clj", kw_line, int(19), kw_column, int(7), kw_end_DASH_line, int(19), kw_end_DASH_column, int(14), kw_arglists, lang.NewList(lang.NewVector(sym_s)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_csv), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 	// write
@@ -270,13 +299,13 @@ func LoadNS() {
 		tmp1 = lang.FnFunc1(func(p0 any) any {
 			v2 := p0
 			_ = v2
-			tmp3 := aotDirectFn4(v2)
+			tmp3 := aotExternalFn3(v2)
 			return tmp3
 		})
 		aotDirectFn3 = tmp1
 		var_ys_DOT_v0_DOT_csv_write = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_csv_write.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/csv.clj", kw_line, int(37), kw_column, int(7), kw_end_DASH_line, int(37), kw_end_DASH_column, int(11), kw_arglists, lang.NewList(lang.NewVector(sym_data)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_csv))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/csv.clj", kw_line, int(37), kw_column, int(7), kw_end_DASH_line, int(37), kw_end_DASH_column, int(11), kw_arglists, lang.NewList(lang.NewVector(sym_data)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_csv), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 	// write-csv
@@ -286,64 +315,14 @@ func LoadNS() {
 		tmp1 = lang.FnFunc1(func(p0 any) any {
 			v2 := p0
 			_ = v2
-			tmp3 := aotExternalFn0(sym_clojure_DOT_data_DOT_csv_SLASH_write_DASH_csv)
-			tmp4 := aotDirectFn5(tmp3, v2, lang.NewChar(44))
+			tmp3 := aotExternalFn1(sym_clojure_DOT_data_DOT_csv_SLASH_write_DASH_csv)
+			tmp4 := aotExternalFn4(tmp3, v2, lang.NewChar(44))
 			return tmp4
 		})
 		aotDirectFn4 = tmp1
 		var_ys_DOT_v0_DOT_csv_write_DASH_csv = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_csv_write_DASH_csv.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/csv.clj", kw_line, int(28), kw_column, int(7), kw_end_DASH_line, int(28), kw_end_DASH_column, int(15), kw_arglists, lang.NewList(lang.NewVector(sym_data)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_csv))
-		}, false)
-	}
-	// write-str
-	{
-		tmp0 := sym_write_DASH_str
-		var tmp1 lang.FnFunc3
-		tmp1 = lang.FnFunc3(func(p0, p1, p2 any) any {
-			v2 := p0
-			_ = v2
-			v3 := p1
-			_ = v3
-			v4 := p2
-			_ = v4
-			var tmp5 any
-			{ // let
-				// let binding "s"
-				tmp6 := reflect.TypeOf((*streams4.StringWriter)(nil))
-				tmp7 := lang.NewClass(tmp6, "java.io.StringWriter")
-				tmp8 := lang.NewHostInstance(tmp7)
-				var v9 any = tmp8
-				_ = v9
-				var tmp10 any
-				func() {
-					defer func() {
-						tmp11, ok := lang.FieldOrMethod(v9, "close")
-						if !ok {
-							panic(lang.NewIllegalArgumentError(fmt.Sprintf("no such field or method on %T: %s", v9, "close")))
-						}
-						var tmp12 any
-						switch reflect.TypeOf(tmp11).Kind() {
-						case reflect.Func:
-							tmp12 = lang.Apply(tmp11, nil)
-						default:
-							tmp12 = tmp11
-						}
-						_ = tmp12
-					}()
-					tmp13 := lang.Apply4(v2, v9, v3, kw_separator, v4)
-					_ = tmp13
-					tmp14 := aotExternalFn2(v9)
-					tmp10 = tmp14
-				}()
-				tmp5 = tmp10
-			} // end let
-			return tmp5
-		})
-		aotDirectFn5 = tmp1
-		var_ys_DOT_v0_DOT_csv_write_DASH_str = ns.InternWithValue(tmp0, tmp1, true)
-		var_ys_DOT_v0_DOT_csv_write_DASH_str.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMapUniqueKeys(kw_file, "ys/v0/csv.clj", kw_line, int(23), kw_column, int(8), kw_end_DASH_line, int(23), kw_end_DASH_column, int(16), kw_private, true, kw_arglists, lang.NewList(lang.NewVector(sym_write_DASH_fn, sym_data, sym_sep)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_csv))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/csv.clj", kw_line, int(28), kw_column, int(7), kw_end_DASH_line, int(28), kw_end_DASH_column, int(15), kw_arglists, lang.NewList(lang.NewVector(sym_data)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_csv), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 	// write-tsv
@@ -353,14 +332,14 @@ func LoadNS() {
 		tmp1 = lang.FnFunc1(func(p0 any) any {
 			v2 := p0
 			_ = v2
-			tmp3 := aotExternalFn0(sym_clojure_DOT_data_DOT_csv_SLASH_write_DASH_csv)
-			tmp4 := aotDirectFn5(tmp3, v2, lang.NewChar(9))
+			tmp3 := aotExternalFn1(sym_clojure_DOT_data_DOT_csv_SLASH_write_DASH_csv)
+			tmp4 := aotExternalFn4(tmp3, v2, lang.NewChar(9))
 			return tmp4
 		})
-		aotDirectFn6 = tmp1
+		aotDirectFn5 = tmp1
 		var_ys_DOT_v0_DOT_csv_write_DASH_tsv = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_csv_write_DASH_tsv.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/csv.clj", kw_line, int(31), kw_column, int(7), kw_end_DASH_line, int(31), kw_end_DASH_column, int(15), kw_arglists, lang.NewList(lang.NewVector(sym_data)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_csv))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/csv.clj", kw_line, int(31), kw_column, int(7), kw_end_DASH_line, int(31), kw_end_DASH_column, int(15), kw_arglists, lang.NewList(lang.NewVector(sym_data)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_csv), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 }

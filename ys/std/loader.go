@@ -35,8 +35,8 @@ func checkArityGTE(args []any, min int) {
 // LoadNS initializes the namespace "ys.std"
 func LoadNS() {
 	sym_clojure_DOT_core := lang.NewSymbolUnchecked("clojure.core")
+	sym_yamlscript_DOT_std := lang.NewSymbolUnchecked("yamlscript.std")
 	sym_ys_DOT_std := lang.NewSymbolUnchecked("ys.std")
-	sym_ys_DOT_v0_DOT_std := lang.NewSymbolUnchecked("ys.v0.std")
 	// reference fmt to avoid unused import error
 	_ = fmt.Printf
 	// reference reflect to avoid unused import error
@@ -127,8 +127,8 @@ func LoadNS() {
 			"throw-if",
 		})
 	}
-	{ // refer vars from ys.v0.std
-		srcNS := lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_std)
+	{ // refer vars from yamlscript.std
+		srcNS := lang.FindOrCreateNamespace(sym_yamlscript_DOT_std)
 		ns.ReferAllSnapshot(srcNS, []string{
 			"+def-defn",
 			"compare-chain",

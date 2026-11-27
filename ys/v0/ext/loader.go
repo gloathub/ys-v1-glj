@@ -161,6 +161,7 @@ func LoadNS() {
 	sym_github_DASH_raw_DASH_url := lang.NewSymbolUnchecked("github-raw-url")
 	sym_includes_QMARK_ := lang.NewSymbolUnchecked("includes?")
 	sym_join := lang.NewSymbolUnchecked("join")
+	sym_layer := lang.NewSymbolUnchecked("layer")
 	sym_load_DASH_all := lang.NewSymbolUnchecked("load-all")
 	sym_nil_QMARK_ := lang.NewSymbolUnchecked("nil?")
 	sym_not_EQ_ := lang.NewSymbolUnchecked("not=")
@@ -174,12 +175,12 @@ func LoadNS() {
 	sym_subs := lang.NewSymbolUnchecked("subs")
 	sym_to_DASH_array := lang.NewSymbolUnchecked("to-array")
 	sym_url := lang.NewSymbolUnchecked("url")
-	sym_util := lang.NewSymbolUnchecked("util")
-	sym_yaml := lang.NewSymbolUnchecked("yaml")
+	sym_yamlscript_DOT_ext := lang.NewSymbolUnchecked("yamlscript.ext")
+	sym_yamlscript_DOT_layer := lang.NewSymbolUnchecked("yamlscript.layer")
+	sym_yamlscript_DOT_util := lang.NewSymbolUnchecked("yamlscript.util")
+	sym_yamlscript_DOT_yaml := lang.NewSymbolUnchecked("yamlscript.yaml")
 	sym_yq := lang.NewSymbolUnchecked("yq")
 	sym_ys_DOT_v0_DOT_ext := lang.NewSymbolUnchecked("ys.v0.ext")
-	sym_ys_DOT_v0_DOT_util := lang.NewSymbolUnchecked("ys.v0.util")
-	sym_ys_DOT_v0_DOT_yaml := lang.NewSymbolUnchecked("ys.v0.yaml")
 	kw_arglists := lang.NewKeyword("arglists")
 	kw_column := lang.NewKeyword("column")
 	kw_doc := lang.NewKeyword("doc")
@@ -191,6 +192,7 @@ func LoadNS() {
 	kw_line := lang.NewKeyword("line")
 	kw_ns := lang.NewKeyword("ns")
 	kw_out := lang.NewKeyword("out")
+	kw_yamlscript_DOT_layer_SLASH_inherited := lang.NewKeyword("yamlscript.layer/inherited")
 	// var clojure.core/nil?
 	var_clojure_DOT_core_nil_QMARK_ := lang.InternVarName(sym_clojure_DOT_core, sym_nil_QMARK_)
 	// var clojure.core/not=
@@ -219,6 +221,18 @@ func LoadNS() {
 	var_clojure_DOT_string_split := lang.InternVarName(sym_clojure_DOT_string, sym_split)
 	// var clojure.string/starts-with?
 	var_clojure_DOT_string_starts_DASH_with_QMARK_ := lang.InternVarName(sym_clojure_DOT_string, sym_starts_DASH_with_QMARK_)
+	// var yamlscript.ext/github-gist-url
+	var_yamlscript_DOT_ext_github_DASH_gist_DASH_url := lang.InternVarName(sym_yamlscript_DOT_ext, sym_github_DASH_gist_DASH_url)
+	// var yamlscript.ext/github-raw-url
+	var_yamlscript_DOT_ext_github_DASH_raw_DASH_url := lang.InternVarName(sym_yamlscript_DOT_ext, sym_github_DASH_raw_DASH_url)
+	// var yamlscript.util/backend
+	var_yamlscript_DOT_util_backend := lang.InternVarName(sym_yamlscript_DOT_util, sym_backend)
+	// var yamlscript.util/die
+	var_yamlscript_DOT_util_die := lang.InternVarName(sym_yamlscript_DOT_util, sym_die)
+	// var yamlscript.yaml/dump
+	var_yamlscript_DOT_yaml_dump := lang.InternVarName(sym_yamlscript_DOT_yaml, sym_dump)
+	// var yamlscript.yaml/load-all
+	var_yamlscript_DOT_yaml_load_DASH_all := lang.InternVarName(sym_yamlscript_DOT_yaml, sym_load_DASH_all)
 	// var ys.v0.ext/convert-url
 	var_ys_DOT_v0_DOT_ext_convert_DASH_url := lang.InternVarName(sym_ys_DOT_v0_DOT_ext, sym_convert_DASH_url)
 	// var ys.v0.ext/github-gist-url
@@ -227,33 +241,27 @@ func LoadNS() {
 	var_ys_DOT_v0_DOT_ext_github_DASH_raw_DASH_url := lang.InternVarName(sym_ys_DOT_v0_DOT_ext, sym_github_DASH_raw_DASH_url)
 	// var ys.v0.ext/yq
 	var_ys_DOT_v0_DOT_ext_yq := lang.InternVarName(sym_ys_DOT_v0_DOT_ext, sym_yq)
-	// var ys.v0.util/backend
-	var_ys_DOT_v0_DOT_util_backend := lang.InternVarName(sym_ys_DOT_v0_DOT_util, sym_backend)
-	// var ys.v0.util/die
-	var_ys_DOT_v0_DOT_util_die := lang.InternVarName(sym_ys_DOT_v0_DOT_util, sym_die)
-	// var ys.v0.yaml/dump
-	var_ys_DOT_v0_DOT_yaml_dump := lang.InternVarName(sym_ys_DOT_v0_DOT_yaml, sym_dump)
-	// var ys.v0.yaml/load-all
-	var_ys_DOT_v0_DOT_yaml_load_DASH_all := lang.InternVarName(sym_ys_DOT_v0_DOT_yaml, sym_load_DASH_all)
 	aotExternalFn0 := aotLinkFn2(var_clojure_DOT_core_re_DASH_find)
 	aotExternalFn1 := aotLinkFn2(var_clojure_DOT_string_starts_DASH_with_QMARK_)
-	aotExternalFn10 := aotLinkFn3(var_clojure_DOT_string_split)
-	aotExternalFn11 := aotLinkFn2(var_clojure_DOT_string_join)
-	aotExternalFn12 := aotLinkFn2(var_clojure_DOT_core_remove)
-	aotExternalFn13 := aotLinkFn1(var_ys_DOT_v0_DOT_yaml_dump)
-	aotExternalFn14 := aotLinkFn1(var_ys_DOT_v0_DOT_util_backend)
-	aotExternalFn15 := aotLinkFn1(var_clojure_DOT_core_seq_QMARK_)
-	aotExternalFn17 := aotLinkFn1(var_clojure_DOT_core_to_DASH_array)
-	aotExternalFn2 := aotLinkFn2(var_clojure_DOT_core_subs)
-	aotExternalFn20 := aotLinkFn2(var_clojure_DOT_core_not_EQ_)
-	aotExternalFn21 := aotLinkFn2(var_ys_DOT_v0_DOT_util_die)
-	aotExternalFn22 := aotLinkFn1(var_clojure_DOT_string_blank_QMARK_)
-	aotExternalFn23 := aotLinkFn1(var_ys_DOT_v0_DOT_yaml_load_DASH_all)
-	aotExternalFn4 := aotLinkFn2(var_clojure_DOT_string_includes_QMARK_)
-	aotExternalFn5 := aotLinkFn2(var_clojure_DOT_core_str)
-	aotExternalFn6 := aotLinkFn1(var_ys_DOT_v0_DOT_util_die)
-	aotExternalFn7 := aotLinkFn3(var_clojure_DOT_string_replace)
-	aotExternalFn8 := aotLinkFn2(var_clojure_DOT_string_split)
+	aotExternalFn10 := aotLinkFn2(var_clojure_DOT_string_split)
+	aotExternalFn12 := aotLinkFn3(var_clojure_DOT_string_split)
+	aotExternalFn13 := aotLinkFn2(var_clojure_DOT_string_join)
+	aotExternalFn14 := aotLinkFn2(var_clojure_DOT_core_remove)
+	aotExternalFn15 := aotLinkFn1(var_yamlscript_DOT_yaml_dump)
+	aotExternalFn16 := aotLinkFn1(var_yamlscript_DOT_util_backend)
+	aotExternalFn17 := aotLinkFn1(var_clojure_DOT_core_seq_QMARK_)
+	aotExternalFn19 := aotLinkFn1(var_clojure_DOT_core_to_DASH_array)
+	aotExternalFn2 := aotLinkFn1(var_yamlscript_DOT_ext_github_DASH_gist_DASH_url)
+	aotExternalFn22 := aotLinkFn2(var_clojure_DOT_core_not_EQ_)
+	aotExternalFn23 := aotLinkFn2(var_yamlscript_DOT_util_die)
+	aotExternalFn24 := aotLinkFn1(var_clojure_DOT_string_blank_QMARK_)
+	aotExternalFn25 := aotLinkFn1(var_yamlscript_DOT_yaml_load_DASH_all)
+	aotExternalFn3 := aotLinkFn2(var_clojure_DOT_core_subs)
+	aotExternalFn4 := aotLinkFn1(var_yamlscript_DOT_ext_github_DASH_raw_DASH_url)
+	aotExternalFn6 := aotLinkFn2(var_clojure_DOT_string_includes_QMARK_)
+	aotExternalFn7 := aotLinkFn2(var_clojure_DOT_core_str)
+	aotExternalFn8 := aotLinkFn1(var_yamlscript_DOT_util_die)
+	aotExternalFn9 := aotLinkFn3(var_clojure_DOT_string_replace)
 	// reference fmt to avoid unused import error
 	_ = fmt.Printf
 	// reference reflect to avoid unused import error
@@ -336,9 +344,7 @@ func LoadNS() {
 			"throw-if",
 		})
 	}
-	ns.AddAlias(sym_str, lang.FindOrCreateNamespace(sym_clojure_DOT_string))
-	ns.AddAlias(sym_util, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_util))
-	ns.AddAlias(sym_yaml, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_yaml))
+	ns.AddAlias(sym_layer, lang.FindOrCreateNamespace(sym_yamlscript_DOT_layer))
 	var closed0 any
 	var closed1 any
 	var closed2 any
@@ -378,15 +384,15 @@ func LoadNS() {
 				var tmp5 any
 				tmp6 := aotExternalFn1(v2, "gist:")
 				if lang.IsTruthy(tmp6) {
-					tmp7 := aotExternalFn2(v2, int64(5))
-					tmp8 := aotDirectFn1(tmp7)
+					tmp7 := aotExternalFn3(v2, int64(5))
+					tmp8 := aotExternalFn2(tmp7)
 					tmp5 = tmp8
 				} else {
 					var tmp9 any
 					tmp10 := aotExternalFn1(v2, "github:")
 					if lang.IsTruthy(tmp10) {
-						tmp11 := aotExternalFn2(v2, int64(7))
-						tmp12 := aotDirectFn2(tmp11)
+						tmp11 := aotExternalFn3(v2, int64(7))
+						tmp12 := aotExternalFn4(tmp11)
 						tmp9 = tmp12
 					} else {
 						var tmp13 any
@@ -400,14 +406,14 @@ func LoadNS() {
 								tmp15 = v2
 							} else {
 								var tmp17 any
-								tmp18 := aotExternalFn4(v2, ":")
+								tmp18 := aotExternalFn6(v2, ":")
 								tmp19 := !lang.IsTruthy(tmp18)
 								if tmp19 {
-									tmp20 := aotExternalFn5("https://", v2)
+									tmp20 := aotExternalFn7("https://", v2)
 									tmp17 = tmp20
 								} else {
-									tmp21 := aotExternalFn5("Invalid url for ':url': ", v2)
-									tmp22 := aotExternalFn6(tmp21)
+									tmp21 := aotExternalFn7("Invalid url for ':url': ", v2)
+									tmp22 := aotExternalFn8(tmp21)
 									tmp17 = tmp22
 								}
 								tmp15 = tmp17
@@ -425,7 +431,7 @@ func LoadNS() {
 		aotDirectFn0 = tmp1
 		var_ys_DOT_v0_DOT_ext_convert_DASH_url = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_ext_convert_DASH_url.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMapUniqueKeys(kw_file, "ys/v0/ext.clj", kw_line, int(49), kw_column, int(7), kw_end_DASH_line, int(49), kw_end_DASH_column, int(17), kw_arglists, lang.NewList(lang.NewVector(sym_url)), kw_doc, "Convert url into its canonical form.", kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_ext))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/ext.clj", kw_line, int(49), kw_column, int(7), kw_end_DASH_line, int(49), kw_end_DASH_column, int(17), kw_arglists, lang.NewList(lang.NewVector(sym_url)), kw_doc, "Convert url into its canonical form.", kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_ext), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 	// github-raw-url
@@ -437,8 +443,8 @@ func LoadNS() {
 			_ = v2
 			var tmp3 any
 			{ // let
-				// let binding "vec__98"
-				tmp4 := aotExternalFn8(v2, closed4)
+				// let binding "vec__135"
+				tmp4 := aotExternalFn10(v2, closed4)
 				var v5 any = tmp4
 				_ = v5
 				// let binding "path"
@@ -465,8 +471,8 @@ func LoadNS() {
 				} // end let
 				var v11 any = tmp10
 				_ = v11
-				// let binding "vec__101"
-				tmp12 := aotExternalFn10(v7, closed5, int64(3))
+				// let binding "vec__138"
+				tmp12 := aotExternalFn12(v7, closed5, int64(3))
 				var v13 any = tmp12
 				_ = v13
 				// let binding "user"
@@ -511,14 +517,14 @@ func LoadNS() {
 				} // end let
 				if lang.IsTruthy(tmp21) {
 				} else {
-					tmp22 := aotExternalFn5("Invalid github url: ", v2)
-					tmp23 := aotExternalFn6(tmp22)
+					tmp22 := aotExternalFn7("Invalid github url: ", v2)
+					tmp23 := aotExternalFn8(tmp22)
 					tmp20 = tmp23
 				}
 				var v24 any = tmp20
 				_ = v24
 				tmp25 := lang.NewVector("https://raw.githubusercontent.com", v15, v17, v11, v19)
-				tmp26 := aotExternalFn11("/", tmp25)
+				tmp26 := aotExternalFn13("/", tmp25)
 				tmp3 = tmp26
 			} // end let
 			return tmp3
@@ -526,7 +532,7 @@ func LoadNS() {
 		aotDirectFn2 = tmp1
 		var_ys_DOT_v0_DOT_ext_github_DASH_raw_DASH_url = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_ext_github_DASH_raw_DASH_url.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMapUniqueKeys(kw_file, "ys/v0/ext.clj", kw_line, int(27), kw_column, int(7), kw_end_DASH_line, int(27), kw_end_DASH_column, int(20), kw_arglists, lang.NewList(lang.NewVector(sym_url)), kw_doc, "Convert a raw url shorthand into a raw URL.", kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_ext))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/ext.clj", kw_line, int(27), kw_column, int(7), kw_end_DASH_line, int(27), kw_end_DASH_column, int(20), kw_arglists, lang.NewList(lang.NewVector(sym_url)), kw_doc, "Convert a raw url shorthand into a raw URL.", kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_ext), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 	// yq
@@ -541,26 +547,26 @@ func LoadNS() {
 			var tmp4 any
 			{ // let
 				// let binding "yaml"
-				tmp5 := aotExternalFn13(v2)
+				tmp5 := aotExternalFn15(v2)
 				var v6 any = tmp5
 				_ = v6
 				// let binding "res"
-				tmp7 := aotExternalFn14(sym_babashka_DOT_process_SLASH_sh)
+				tmp7 := aotExternalFn16(sym_babashka_DOT_process_SLASH_sh)
 				tmp8 := aotKeywordMapNew0(v6)
 				tmp9 := lang.Apply4(tmp7, tmp8, "yq", "-e", v3)
 				var v10 any = tmp9
 				_ = v10
-				// let binding "map__97"
+				// let binding "map__134"
 				var v11 any = v10
 				_ = v11
-				// let binding "map__97"
+				// let binding "map__134"
 				var tmp12 any
-				tmp13 := aotExternalFn15(v11)
+				tmp13 := aotExternalFn17(v11)
 				if lang.IsTruthy(tmp13) {
 					var tmp14 any
 					tmp15 := lang.Next(v11)
 					if lang.IsTruthy(tmp15) {
-						tmp16 := aotExternalFn17(v11)
+						tmp16 := aotExternalFn19(v11)
 						tmp17 := lang.Apply1(lang.NewPersistentArrayMapAsIfByAssoc, tmp16)
 						tmp14 = tmp17
 					} else {
@@ -597,12 +603,12 @@ func LoadNS() {
 				var tmp30 any
 				{ // let
 					// let binding "and__0__auto__"
-					tmp31 := aotExternalFn20(int64(0), v24)
+					tmp31 := aotExternalFn22(int64(0), v24)
 					var v32 any = tmp31
 					_ = v32
 					var tmp33 any
 					if lang.IsTruthy(v32) {
-						tmp34 := aotExternalFn20(v28, "Error: no matches found\n")
+						tmp34 := aotExternalFn22(v28, "Error: no matches found\n")
 						tmp33 = tmp34
 					} else {
 						tmp33 = v32
@@ -611,7 +617,7 @@ func LoadNS() {
 				} // end let
 				if lang.IsTruthy(tmp30) {
 					tmp31 := aotKeywordSite0.Get(kw_err, v10, nil)
-					tmp32 := aotExternalFn21("yq error: ", tmp31)
+					tmp32 := aotExternalFn23("yq error: ", tmp31)
 					tmp29 = tmp32
 				} else {
 				}
@@ -620,10 +626,10 @@ func LoadNS() {
 				{ // let
 					// let binding "data"
 					var tmp34 any
-					tmp35 := aotExternalFn22(v26)
+					tmp35 := aotExternalFn24(v26)
 					if lang.IsTruthy(tmp35) {
 					} else {
-						tmp36 := aotExternalFn23(v26)
+						tmp36 := aotExternalFn25(v26)
 						tmp34 = tmp36
 					}
 					var v37 any = tmp34
@@ -646,7 +652,7 @@ func LoadNS() {
 		aotDirectFn3 = tmp1
 		var_ys_DOT_v0_DOT_ext_yq = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_ext_yq.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/ext.clj", kw_line, int(10), kw_column, int(7), kw_end_DASH_line, int(10), kw_end_DASH_column, int(8), kw_arglists, lang.NewList(lang.NewVector(sym_data, sym_cmd)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_ext))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/ext.clj", kw_line, int(10), kw_column, int(7), kw_end_DASH_line, int(10), kw_end_DASH_column, int(8), kw_arglists, lang.NewList(lang.NewVector(sym_data, sym_cmd)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_ext), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 	// github-gist-url
@@ -659,11 +665,11 @@ func LoadNS() {
 			var tmp3 any
 			{ // let
 				// let binding "url"
-				tmp4 := aotExternalFn7(v2, closed1, "/")
+				tmp4 := aotExternalFn9(v2, closed1, "/")
 				var v5 any = tmp4
 				_ = v5
-				// let binding "vec__104"
-				tmp6 := aotExternalFn8(v5, closed2)
+				// let binding "vec__141"
+				tmp6 := aotExternalFn10(v5, closed2)
 				var v7 any = tmp6
 				_ = v7
 				// let binding "path"
@@ -674,8 +680,8 @@ func LoadNS() {
 				tmp10 := runtime.RT.NthDefault(v7, lang.IntCast(int64(1)), nil)
 				var v11 any = tmp10
 				_ = v11
-				// let binding "vec__107"
-				tmp12 := aotExternalFn10(v9, closed3, int64(3))
+				// let binding "vec__144"
+				tmp12 := aotExternalFn12(v9, closed3, int64(3))
 				var v13 any = tmp12
 				_ = v13
 				// let binding "user"
@@ -707,16 +713,16 @@ func LoadNS() {
 				} // end let
 				if lang.IsTruthy(tmp21) {
 				} else {
-					tmp22 := aotExternalFn5("Invalid github gist url: ", v5)
-					tmp23 := aotExternalFn6(tmp22)
+					tmp22 := aotExternalFn7("Invalid github gist url: ", v5)
+					tmp23 := aotExternalFn8(tmp22)
 					tmp20 = tmp23
 				}
 				var v24 any = tmp20
 				_ = v24
 				tmp25 := checkDerefVar(var_clojure_DOT_core_nil_QMARK_)
 				tmp26 := lang.NewVector("https://gist.githubusercontent.com", v15, v17, "raw", v11, v19)
-				tmp27 := aotExternalFn12(tmp25, tmp26)
-				tmp28 := aotExternalFn11("/", tmp27)
+				tmp27 := aotExternalFn14(tmp25, tmp26)
+				tmp28 := aotExternalFn13("/", tmp27)
 				tmp3 = tmp28
 			} // end let
 			return tmp3
@@ -724,7 +730,7 @@ func LoadNS() {
 		aotDirectFn1 = tmp1
 		var_ys_DOT_v0_DOT_ext_github_DASH_gist_DASH_url = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_ext_github_DASH_gist_DASH_url.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMapUniqueKeys(kw_file, "ys/v0/ext.clj", kw_line, int(38), kw_column, int(7), kw_end_DASH_line, int(38), kw_end_DASH_column, int(21), kw_arglists, lang.NewList(lang.NewVector(sym_url)), kw_doc, "Convert a gist url shorthand into a raw URL.", kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_ext))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/ext.clj", kw_line, int(38), kw_column, int(7), kw_end_DASH_line, int(38), kw_end_DASH_column, int(21), kw_arglists, lang.NewList(lang.NewVector(sym_url)), kw_doc, "Convert a gist url shorthand into a raw URL.", kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_ext), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 }

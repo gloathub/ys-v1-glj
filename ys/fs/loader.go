@@ -35,8 +35,8 @@ func checkArityGTE(args []any, min int) {
 // LoadNS initializes the namespace "ys.fs"
 func LoadNS() {
 	sym_clojure_DOT_core := lang.NewSymbolUnchecked("clojure.core")
+	sym_yamlscript_DOT_fs := lang.NewSymbolUnchecked("yamlscript.fs")
 	sym_ys_DOT_fs := lang.NewSymbolUnchecked("ys.fs")
-	sym_ys_DOT_v0_DOT_fs := lang.NewSymbolUnchecked("ys.v0.fs")
 	// reference fmt to avoid unused import error
 	_ = fmt.Printf
 	// reference reflect to avoid unused import error
@@ -123,8 +123,8 @@ func LoadNS() {
 			"throw-if",
 		})
 	}
-	{ // refer vars from ys.v0.fs
-		srcNS := lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_fs)
+	{ // refer vars from yamlscript.fs
+		srcNS := lang.FindOrCreateNamespace(sym_yamlscript_DOT_fs)
 		ns.ReferAllSnapshot(srcNS, []string{
 			"get-file-info",
 			"get-link-info",

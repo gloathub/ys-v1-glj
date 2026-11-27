@@ -100,11 +100,12 @@ func LoadNS() {
 	sym_apply := lang.NewSymbolUnchecked("apply")
 	sym_args := lang.NewSymbolUnchecked("args")
 	sym_clojure_DOT_core := lang.NewSymbolUnchecked("clojure.core")
+	sym_layer := lang.NewSymbolUnchecked("layer")
 	sym_load_DASH_pod := lang.NewSymbolUnchecked("load-pod")
 	sym_unload_DASH_pods := lang.NewSymbolUnchecked("unload-pods")
-	sym_ys := lang.NewSymbolUnchecked("ys")
+	sym_yamlscript_DOT_layer := lang.NewSymbolUnchecked("yamlscript.layer")
+	sym_yamlscript_DOT_ys := lang.NewSymbolUnchecked("yamlscript.ys")
 	sym_ys_DOT_v0_DOT_pods := lang.NewSymbolUnchecked("ys.v0.pods")
-	sym_ys_DOT_v0_DOT_ys := lang.NewSymbolUnchecked("ys.v0.ys")
 	kw_arglists := lang.NewKeyword("arglists")
 	kw_column := lang.NewKeyword("column")
 	kw_end_DASH_column := lang.NewKeyword("end-column")
@@ -112,18 +113,19 @@ func LoadNS() {
 	kw_file := lang.NewKeyword("file")
 	kw_line := lang.NewKeyword("line")
 	kw_ns := lang.NewKeyword("ns")
+	kw_yamlscript_DOT_layer_SLASH_inherited := lang.NewKeyword("yamlscript.layer/inherited")
 	// var clojure.core/apply
 	var_clojure_DOT_core_apply := lang.InternVarName(sym_clojure_DOT_core, sym_apply)
+	// var yamlscript.ys/load-pod
+	var_yamlscript_DOT_ys_load_DASH_pod := lang.InternVarName(sym_yamlscript_DOT_ys, sym_load_DASH_pod)
+	// var yamlscript.ys/unload-pods
+	var_yamlscript_DOT_ys_unload_DASH_pods := lang.InternVarName(sym_yamlscript_DOT_ys, sym_unload_DASH_pods)
 	// var ys.v0.pods/load-pod
 	var_ys_DOT_v0_DOT_pods_load_DASH_pod := lang.InternVarName(sym_ys_DOT_v0_DOT_pods, sym_load_DASH_pod)
 	// var ys.v0.pods/unload-pods
 	var_ys_DOT_v0_DOT_pods_unload_DASH_pods := lang.InternVarName(sym_ys_DOT_v0_DOT_pods, sym_unload_DASH_pods)
-	// var ys.v0.ys/load-pod
-	var_ys_DOT_v0_DOT_ys_load_DASH_pod := lang.InternVarName(sym_ys_DOT_v0_DOT_ys, sym_load_DASH_pod)
-	// var ys.v0.ys/unload-pods
-	var_ys_DOT_v0_DOT_ys_unload_DASH_pods := lang.InternVarName(sym_ys_DOT_v0_DOT_ys, sym_unload_DASH_pods)
 	aotExternalFn0 := aotLinkFn2(var_clojure_DOT_core_apply)
-	aotExternalFn1 := aotLinkFn0(var_ys_DOT_v0_DOT_ys_unload_DASH_pods)
+	aotExternalFn1 := aotLinkFn0(var_yamlscript_DOT_ys_unload_DASH_pods)
 	// reference fmt to avoid unused import error
 	_ = fmt.Printf
 	// reference reflect to avoid unused import error
@@ -206,7 +208,7 @@ func LoadNS() {
 			"throw-if",
 		})
 	}
-	ns.AddAlias(sym_ys, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_ys))
+	ns.AddAlias(sym_layer, lang.FindOrCreateNamespace(sym_yamlscript_DOT_layer))
 	// unload-pods
 	{
 		tmp0 := sym_unload_DASH_pods
@@ -218,7 +220,7 @@ func LoadNS() {
 		aotDirectFn1 = tmp1
 		var_ys_DOT_v0_DOT_pods_unload_DASH_pods = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_pods_unload_DASH_pods.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/pods.clj", kw_line, int(10), kw_column, int(7), kw_end_DASH_line, int(10), kw_end_DASH_column, int(17), kw_arglists, lang.NewList(lang.NewVector()), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_pods))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/pods.clj", kw_line, int(10), kw_column, int(7), kw_end_DASH_line, int(10), kw_end_DASH_column, int(17), kw_arglists, lang.NewList(lang.NewVector()), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_pods), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 	// load-pod
@@ -234,7 +236,7 @@ func LoadNS() {
 			lang.NewVariadicFn(0, func(args []any, rest lang.ISeq) any {
 				var v2 any = rest
 				_ = v2
-				tmp3 := checkDerefVar(var_ys_DOT_v0_DOT_ys_load_DASH_pod)
+				tmp3 := checkDerefVar(var_yamlscript_DOT_ys_load_DASH_pod)
 				tmp4 := aotExternalFn0(tmp3, v2)
 				return tmp4
 			}),
@@ -243,7 +245,7 @@ func LoadNS() {
 		aotDirectFn0 = tmp1
 		var_ys_DOT_v0_DOT_pods_load_DASH_pod = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_pods_load_DASH_pod.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/pods.clj", kw_line, int(7), kw_column, int(7), kw_end_DASH_line, int(7), kw_end_DASH_column, int(14), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_args)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_pods))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/pods.clj", kw_line, int(7), kw_column, int(7), kw_end_DASH_line, int(7), kw_end_DASH_column, int(14), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_args)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_pods), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 }

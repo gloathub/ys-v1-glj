@@ -1,2 +1,2 @@
 (ns ys.dwim
-  (:require [ys.v0.dwim :refer :all]))
+  (:require [yamlscript.dwim :refer :all]))

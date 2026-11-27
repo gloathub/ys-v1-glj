@@ -1,41 +1,12 @@
 ;; Copyright 2023-2026 Ingy dot Net
 ;; This code is licensed under MIT license (See License for details)
 
-;; Stream I/O functions owned by the ys::io public module.
+;; The ys.v0.io namespace is the YS v0 layer over yamlscript.io.
+;; See yamlscript.layer. Definitions that differ in v0 go below inherit!.
 
 (ns ys.v0.io
   (:require
-   [ys.v0.global :as global])
-  (:refer-clojure :exclude [print]))
+   [yamlscript.layer :as layer]
+   [yamlscript.io]))
 
-(defn err [& xs]
-  (binding [*out* (global/current-error)]
-    (apply clojure.core/print xs)
-    (flush)))
-
-(defn out [& xs]
-  (binding [*out* (global/current-output)]
-    (apply clojure.core/print xs)
-    (flush)))
-
-(defn print [& xs]
-  (binding [*out* (global/current-output)]
-    (apply clojure.core/print xs)
-    (flush)))
-
-(defn say [& xs]
-  (binding [*out* (global/current-output)]
-    (apply println xs)
-    (flush)))
-
-(defn warn [& xs]
-  (binding [*out* (global/current-error)]
-    (apply println xs)
-    (flush)))
-
-(defn readline [reader]
-  (binding [*in* reader]
-    (clojure.core/read-line)))
-
-(comment
-  )
+(layer/inherit! 'ys.v0.io 'yamlscript.io)

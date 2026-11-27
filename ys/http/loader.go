@@ -35,8 +35,8 @@ func checkArityGTE(args []any, min int) {
 // LoadNS initializes the namespace "ys.http"
 func LoadNS() {
 	sym_clojure_DOT_core := lang.NewSymbolUnchecked("clojure.core")
+	sym_yamlscript_DOT_http := lang.NewSymbolUnchecked("yamlscript.http")
 	sym_ys_DOT_http := lang.NewSymbolUnchecked("ys.http")
-	sym_ys_DOT_v0_DOT_http := lang.NewSymbolUnchecked("ys.v0.http")
 	// reference fmt to avoid unused import error
 	_ = fmt.Printf
 	// reference reflect to avoid unused import error
@@ -120,8 +120,8 @@ func LoadNS() {
 			"throw-if",
 		})
 	}
-	{ // refer vars from ys.v0.http
-		srcNS := lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_http)
+	{ // refer vars from yamlscript.http
+		srcNS := lang.FindOrCreateNamespace(sym_yamlscript_DOT_http)
 		ns.ReferAllSnapshot(srcNS, []string{
 			"backend",
 		})

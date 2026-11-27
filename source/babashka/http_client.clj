@@ -1,7 +1,7 @@
 ;; Copyright 2023-2025 Ingy dot Net
 ;; This code is licensed under MIT license (See License for details)
 
-;; Glojure implementation of the subset of babashka.http-client used by ys.v0.
+;; Glojure implementation of the subset of babashka.http-client used by YAMLScript.
 
 (ns babashka.http-client
   (:require [clojure.string :as str])

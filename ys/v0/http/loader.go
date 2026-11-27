@@ -11,13 +11,12 @@ import (
 )
 
 var aotDirectFn0 lang.FnFunc1
-var aotDirectFn1 lang.FnFunc1
+var aotDirectFn1 lang.ArityFn
 var aotDirectFn2 lang.ArityFn
 var aotDirectFn3 lang.ArityFn
 var aotDirectFn4 lang.ArityFn
 var aotDirectFn5 lang.ArityFn
 var aotDirectFn6 lang.ArityFn
-var aotDirectFn7 lang.ArityFn
 
 var aotKeywordSite0 lang.KeywordSite
 
@@ -113,20 +112,19 @@ func LoadNS() {
 	sym_curl := lang.NewSymbolUnchecked("curl")
 	sym_delete := lang.NewSymbolUnchecked("delete")
 	sym_die := lang.NewSymbolUnchecked("die")
-	sym_ext := lang.NewSymbolUnchecked("ext")
 	sym_get := lang.NewSymbolUnchecked("get")
 	sym_head := lang.NewSymbolUnchecked("head")
-	sym_name := lang.NewSymbolUnchecked("name")
+	sym_layer := lang.NewSymbolUnchecked("layer")
 	sym_patch := lang.NewSymbolUnchecked("patch")
 	sym_post := lang.NewSymbolUnchecked("post")
 	sym_put := lang.NewSymbolUnchecked("put")
 	sym_str := lang.NewSymbolUnchecked("str")
-	sym_symbol := lang.NewSymbolUnchecked("symbol")
 	sym_url := lang.NewSymbolUnchecked("url")
-	sym_util := lang.NewSymbolUnchecked("util")
-	sym_ys_DOT_v0_DOT_ext := lang.NewSymbolUnchecked("ys.v0.ext")
+	sym_yamlscript_DOT_ext := lang.NewSymbolUnchecked("yamlscript.ext")
+	sym_yamlscript_DOT_http := lang.NewSymbolUnchecked("yamlscript.http")
+	sym_yamlscript_DOT_layer := lang.NewSymbolUnchecked("yamlscript.layer")
+	sym_yamlscript_DOT_util := lang.NewSymbolUnchecked("yamlscript.util")
 	sym_ys_DOT_v0_DOT_http := lang.NewSymbolUnchecked("ys.v0.http")
-	sym_ys_DOT_v0_DOT_util := lang.NewSymbolUnchecked("ys.v0.util")
 	kw_arglists := lang.NewKeyword("arglists")
 	kw_body := lang.NewKeyword("body")
 	kw_column := lang.NewKeyword("column")
@@ -135,17 +133,19 @@ func LoadNS() {
 	kw_file := lang.NewKeyword("file")
 	kw_line := lang.NewKeyword("line")
 	kw_ns := lang.NewKeyword("ns")
-	kw_private := lang.NewKeyword("private")
+	kw_yamlscript_DOT_layer_SLASH_inherited := lang.NewKeyword("yamlscript.layer/inherited")
 	// var clojure.core/apply
 	var_clojure_DOT_core_apply := lang.InternVarName(sym_clojure_DOT_core, sym_apply)
 	// var clojure.core/str
 	var_clojure_DOT_core_str := lang.InternVarName(sym_clojure_DOT_core, sym_str)
-	// var clojure.core/symbol
-	var_clojure_DOT_core_symbol := lang.InternVarName(sym_clojure_DOT_core, sym_symbol)
-	// var ys.v0.ext/convert-url
-	var_ys_DOT_v0_DOT_ext_convert_DASH_url := lang.InternVarName(sym_ys_DOT_v0_DOT_ext, sym_convert_DASH_url)
-	// var ys.v0.http/backend
-	var_ys_DOT_v0_DOT_http_backend := lang.InternVarName(sym_ys_DOT_v0_DOT_http, sym_backend)
+	// var yamlscript.ext/convert-url
+	var_yamlscript_DOT_ext_convert_DASH_url := lang.InternVarName(sym_yamlscript_DOT_ext, sym_convert_DASH_url)
+	// var yamlscript.http/backend
+	var_yamlscript_DOT_http_backend := lang.InternVarName(sym_yamlscript_DOT_http, sym_backend)
+	// var yamlscript.http/get
+	var_yamlscript_DOT_http_get := lang.InternVarName(sym_yamlscript_DOT_http, sym_get)
+	// var yamlscript.util/die
+	var_yamlscript_DOT_util_die := lang.InternVarName(sym_yamlscript_DOT_util, sym_die)
 	// var ys.v0.http/curl
 	var_ys_DOT_v0_DOT_http_curl := lang.InternVarName(sym_ys_DOT_v0_DOT_http, sym_curl)
 	// var ys.v0.http/delete
@@ -160,16 +160,12 @@ func LoadNS() {
 	var_ys_DOT_v0_DOT_http_post := lang.InternVarName(sym_ys_DOT_v0_DOT_http, sym_post)
 	// var ys.v0.http/put
 	var_ys_DOT_v0_DOT_http_put := lang.InternVarName(sym_ys_DOT_v0_DOT_http, sym_put)
-	// var ys.v0.util/backend
-	var_ys_DOT_v0_DOT_util_backend := lang.InternVarName(sym_ys_DOT_v0_DOT_util, sym_backend)
-	// var ys.v0.util/die
-	var_ys_DOT_v0_DOT_util_die := lang.InternVarName(sym_ys_DOT_v0_DOT_util, sym_die)
-	aotExternalFn0 := aotLinkFn1(var_ys_DOT_v0_DOT_util_backend)
-	aotExternalFn1 := aotLinkFn2(var_clojure_DOT_core_symbol)
-	aotExternalFn2 := aotLinkFn1(var_ys_DOT_v0_DOT_ext_convert_DASH_url)
-	aotExternalFn3 := aotLinkFn1(var_clojure_DOT_core_str)
-	aotExternalFn4 := aotLinkFn1(var_ys_DOT_v0_DOT_util_die)
-	aotExternalFn5 := aotLinkFn2(var_clojure_DOT_core_apply)
+	aotExternalFn0 := aotLinkFn1(var_yamlscript_DOT_ext_convert_DASH_url)
+	aotExternalFn1 := aotLinkFn1(var_yamlscript_DOT_http_get)
+	aotExternalFn2 := aotLinkFn1(var_clojure_DOT_core_str)
+	aotExternalFn3 := aotLinkFn1(var_yamlscript_DOT_util_die)
+	aotExternalFn4 := aotLinkFn2(var_clojure_DOT_core_apply)
+	aotExternalFn5 := aotLinkFn1(var_yamlscript_DOT_http_backend)
 	// reference fmt to avoid unused import error
 	_ = fmt.Printf
 	// reference reflect to avoid unused import error
@@ -253,25 +249,7 @@ func LoadNS() {
 			"throw-if",
 		})
 	}
-	ns.AddAlias(sym_ext, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_ext))
-	ns.AddAlias(sym_util, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_util))
-	// backend
-	{
-		tmp0 := sym_backend
-		var tmp1 lang.FnFunc1
-		tmp1 = lang.FnFunc1(func(p0 any) any {
-			v2 := p0
-			_ = v2
-			tmp3 := aotExternalFn1("babashka.http-client", v2)
-			tmp4 := aotExternalFn0(tmp3)
-			return tmp4
-		})
-		aotDirectFn0 = tmp1
-		var_ys_DOT_v0_DOT_http_backend = ns.InternWithValue(tmp0, tmp1, true)
-		var_ys_DOT_v0_DOT_http_backend.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMapUniqueKeys(kw_file, "ys/v0/http.clj", kw_line, int(13), kw_column, int(8), kw_end_DASH_line, int(13), kw_end_DASH_column, int(14), kw_private, true, kw_arglists, lang.NewList(lang.NewVector(sym_name)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_http))
-		}, false)
-	}
+	ns.AddAlias(sym_layer, lang.FindOrCreateNamespace(sym_yamlscript_DOT_layer))
 	// curl
 	{
 		tmp0 := sym_curl
@@ -282,11 +260,11 @@ func LoadNS() {
 			var tmp3 any
 			{ // let
 				// let binding "url"
-				tmp4 := aotExternalFn2(v2)
+				tmp4 := aotExternalFn0(v2)
 				var v5 any = tmp4
 				_ = v5
 				// let binding "resp"
-				tmp6 := aotDirectFn3.Invoke1(v5)
+				tmp6 := aotExternalFn1(v5)
 				var v7 any = tmp6
 				_ = v7
 				var tmp8 any
@@ -302,12 +280,12 @@ func LoadNS() {
 							// let binding "body"
 							var v13 any = v10
 							_ = v13
-							tmp14 := aotExternalFn3(v13)
+							tmp14 := aotExternalFn2(v13)
 							tmp12 = tmp14
 						} // end let
 						tmp11 = tmp12
 					} else {
-						tmp13 := aotExternalFn4(v7)
+						tmp13 := aotExternalFn3(v7)
 						tmp11 = tmp13
 					}
 					tmp8 = tmp11
@@ -316,10 +294,10 @@ func LoadNS() {
 			} // end let
 			return tmp3
 		})
-		aotDirectFn1 = tmp1
+		aotDirectFn0 = tmp1
 		var_ys_DOT_v0_DOT_http_curl = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_http_curl.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/http.clj", kw_line, int(23), kw_column, int(7), kw_end_DASH_line, int(23), kw_end_DASH_column, int(10), kw_arglists, lang.NewList(lang.NewVector(sym_url)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_http))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/http.clj", kw_line, int(23), kw_column, int(7), kw_end_DASH_line, int(23), kw_end_DASH_column, int(10), kw_arglists, lang.NewList(lang.NewVector(sym_url)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_http), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 	// delete
@@ -335,16 +313,16 @@ func LoadNS() {
 			lang.NewVariadicFn(0, func(args []any, rest lang.ISeq) any {
 				var v2 any = rest
 				_ = v2
-				tmp3 := aotDirectFn0("delete")
-				tmp4 := aotExternalFn5(tmp3, v2)
+				tmp3 := aotExternalFn5("delete")
+				tmp4 := aotExternalFn4(tmp3, v2)
 				return tmp4
 			}),
 			0,
 		)
-		aotDirectFn2 = tmp1
+		aotDirectFn1 = tmp1
 		var_ys_DOT_v0_DOT_http_delete = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_http_delete.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/http.clj", kw_line, int(16), kw_column, int(7), kw_end_DASH_line, int(16), kw_end_DASH_column, int(12), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_args)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_http))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/http.clj", kw_line, int(16), kw_column, int(7), kw_end_DASH_line, int(16), kw_end_DASH_column, int(12), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_args)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_http), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 	// get
@@ -360,16 +338,16 @@ func LoadNS() {
 			lang.NewVariadicFn(0, func(args []any, rest lang.ISeq) any {
 				var v2 any = rest
 				_ = v2
-				tmp3 := aotDirectFn0("get")
-				tmp4 := aotExternalFn5(tmp3, v2)
+				tmp3 := aotExternalFn5("get")
+				tmp4 := aotExternalFn4(tmp3, v2)
 				return tmp4
 			}),
 			0,
 		)
-		aotDirectFn3 = tmp1
+		aotDirectFn2 = tmp1
 		var_ys_DOT_v0_DOT_http_get = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_http_get.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/http.clj", kw_line, int(17), kw_column, int(7), kw_end_DASH_line, int(17), kw_end_DASH_column, int(9), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_args)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_http))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/http.clj", kw_line, int(17), kw_column, int(7), kw_end_DASH_line, int(17), kw_end_DASH_column, int(9), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_args)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_http), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 	// head
@@ -385,16 +363,16 @@ func LoadNS() {
 			lang.NewVariadicFn(0, func(args []any, rest lang.ISeq) any {
 				var v2 any = rest
 				_ = v2
-				tmp3 := aotDirectFn0("head")
-				tmp4 := aotExternalFn5(tmp3, v2)
+				tmp3 := aotExternalFn5("head")
+				tmp4 := aotExternalFn4(tmp3, v2)
 				return tmp4
 			}),
 			0,
 		)
-		aotDirectFn4 = tmp1
+		aotDirectFn3 = tmp1
 		var_ys_DOT_v0_DOT_http_head = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_http_head.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/http.clj", kw_line, int(18), kw_column, int(7), kw_end_DASH_line, int(18), kw_end_DASH_column, int(10), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_args)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_http))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/http.clj", kw_line, int(18), kw_column, int(7), kw_end_DASH_line, int(18), kw_end_DASH_column, int(10), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_args)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_http), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 	// patch
@@ -410,16 +388,16 @@ func LoadNS() {
 			lang.NewVariadicFn(0, func(args []any, rest lang.ISeq) any {
 				var v2 any = rest
 				_ = v2
-				tmp3 := aotDirectFn0("patch")
-				tmp4 := aotExternalFn5(tmp3, v2)
+				tmp3 := aotExternalFn5("patch")
+				tmp4 := aotExternalFn4(tmp3, v2)
 				return tmp4
 			}),
 			0,
 		)
-		aotDirectFn5 = tmp1
+		aotDirectFn4 = tmp1
 		var_ys_DOT_v0_DOT_http_patch = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_http_patch.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/http.clj", kw_line, int(19), kw_column, int(7), kw_end_DASH_line, int(19), kw_end_DASH_column, int(11), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_args)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_http))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/http.clj", kw_line, int(19), kw_column, int(7), kw_end_DASH_line, int(19), kw_end_DASH_column, int(11), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_args)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_http), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 	// post
@@ -435,16 +413,16 @@ func LoadNS() {
 			lang.NewVariadicFn(0, func(args []any, rest lang.ISeq) any {
 				var v2 any = rest
 				_ = v2
-				tmp3 := aotDirectFn0("post")
-				tmp4 := aotExternalFn5(tmp3, v2)
+				tmp3 := aotExternalFn5("post")
+				tmp4 := aotExternalFn4(tmp3, v2)
 				return tmp4
 			}),
 			0,
 		)
-		aotDirectFn6 = tmp1
+		aotDirectFn5 = tmp1
 		var_ys_DOT_v0_DOT_http_post = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_http_post.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/http.clj", kw_line, int(20), kw_column, int(7), kw_end_DASH_line, int(20), kw_end_DASH_column, int(10), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_args)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_http))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/http.clj", kw_line, int(20), kw_column, int(7), kw_end_DASH_line, int(20), kw_end_DASH_column, int(10), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_args)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_http), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 	// put
@@ -460,16 +438,16 @@ func LoadNS() {
 			lang.NewVariadicFn(0, func(args []any, rest lang.ISeq) any {
 				var v2 any = rest
 				_ = v2
-				tmp3 := aotDirectFn0("put")
-				tmp4 := aotExternalFn5(tmp3, v2)
+				tmp3 := aotExternalFn5("put")
+				tmp4 := aotExternalFn4(tmp3, v2)
 				return tmp4
 			}),
 			0,
 		)
-		aotDirectFn7 = tmp1
+		aotDirectFn6 = tmp1
 		var_ys_DOT_v0_DOT_http_put = ns.InternWithValue(tmp0, tmp1, true)
 		var_ys_DOT_v0_DOT_http_put.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "ys/v0/http.clj", kw_line, int(21), kw_column, int(7), kw_end_DASH_line, int(21), kw_end_DASH_column, int(9), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_args)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_http))
+			return lang.NewMapUniqueKeys(kw_file, "yamlscript/http.clj", kw_line, int(21), kw_column, int(7), kw_end_DASH_line, int(21), kw_end_DASH_column, int(9), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_args)), kw_ns, lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_http), kw_yamlscript_DOT_layer_SLASH_inherited, true)
 		}, false)
 	}
 }

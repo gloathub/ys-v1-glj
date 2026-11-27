@@ -35,8 +35,8 @@ func checkArityGTE(args []any, min int) {
 // LoadNS initializes the namespace "ys.dwim"
 func LoadNS() {
 	sym_clojure_DOT_core := lang.NewSymbolUnchecked("clojure.core")
+	sym_yamlscript_DOT_dwim := lang.NewSymbolUnchecked("yamlscript.dwim")
 	sym_ys_DOT_dwim := lang.NewSymbolUnchecked("ys.dwim")
-	sym_ys_DOT_v0_DOT_dwim := lang.NewSymbolUnchecked("ys.v0.dwim")
 	// reference fmt to avoid unused import error
 	_ = fmt.Printf
 	// reference reflect to avoid unused import error
@@ -135,8 +135,8 @@ func LoadNS() {
 			"when-lets",
 		})
 	}
-	{ // refer vars from ys.v0.dwim
-		srcNS := lang.FindOrCreateNamespace(sym_ys_DOT_v0_DOT_dwim)
+	{ // refer vars from yamlscript.dwim
+		srcNS := lang.FindOrCreateNamespace(sym_yamlscript_DOT_dwim)
 		ns.ReferAllSnapshot(srcNS, []string{
 			"dwim",
 			"regex-to-fn",
