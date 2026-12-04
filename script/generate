@@ -186,13 +186,17 @@ while IFS= read -r loader; do
   cp "$loader" "$root/$relative"
 done < <(find "$stage" -name loader.go -type f | sort)
 
+# Index from the end by count: macOS ships bash 3.2 without negative
+# array subscripts.
+last=$((${#loaded[@]} - 1))
+
 # The load order consumed by Gloat:
 {
   printf '[%s\n' "${loaded[0]}"
   for namespace in "${loaded[@]:1:${#loaded[@]}-2}"; do
     printf ' %s\n' "$namespace"
   done
-  printf ' %s]\n' "${loaded[-1]}"
+  printf ' %s]\n' "${loaded[$last]}"
 } > "$root/runtime/namespaces.edn"
 
 # The Go package that links every loader and requires the namespaces:
