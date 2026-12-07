@@ -35,7 +35,13 @@ func checkArityGTE(args []any, min int) {
 // LoadNS initializes the namespace "ys.ipc"
 func LoadNS() {
 	sym_babashka_DOT_process := lang.NewSymbolUnchecked("babashka.process")
+	sym_check := lang.NewSymbolUnchecked("check")
 	sym_clojure_DOT_core := lang.NewSymbolUnchecked("clojure.core")
+	sym_exec := lang.NewSymbolUnchecked("exec")
+	sym_process := lang.NewSymbolUnchecked("process")
+	sym_sh := lang.NewSymbolUnchecked("sh")
+	sym_shell := lang.NewSymbolUnchecked("shell")
+	sym_tokenize := lang.NewSymbolUnchecked("tokenize")
 	sym_ys_DOT_ipc := lang.NewSymbolUnchecked("ys.ipc")
 	// reference fmt to avoid unused import error
 	_ = fmt.Printf
@@ -45,9 +51,13 @@ func LoadNS() {
 	_ = ns
 	{ // refer vars from babashka.process
 		srcNS := lang.FindOrCreateNamespace(sym_babashka_DOT_process)
-		ns.ReferAllSnapshot(srcNS, []string{
-			"bytes-to-str",
-			"split-opts",
+		ns.ReferAll(srcNS, []lang.NamespaceReference{
+			{Alias: sym_check, Source: sym_check},
+			{Alias: sym_exec, Source: sym_exec},
+			{Alias: sym_process, Source: sym_process},
+			{Alias: sym_sh, Source: sym_sh},
+			{Alias: sym_shell, Source: sym_shell},
+			{Alias: sym_tokenize, Source: sym_tokenize},
 		})
 	}
 	{ // refer vars from clojure.core

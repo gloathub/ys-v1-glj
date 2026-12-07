@@ -3,36 +3,121 @@
 package process
 
 import (
+	bytes5 "bytes"
 	fmt "fmt"
 	lang "github.com/glojurelang/glojure/pkg/lang"
 	runtime "github.com/glojurelang/glojure/pkg/runtime"
-	io5 "io"
-	exec4 "os/exec"
+	io6 "io"
+	os4 "os"
+	exec7 "os/exec"
 	reflect "reflect"
-	regexp6 "regexp"
+	strings8 "strings"
 	atomic "sync/atomic"
 )
 
 var aotDirectFn0 lang.FnFunc1
-var aotDirectFn1 lang.ArityFn
-var aotDirectFn2 lang.ArityFn
-var aotDirectFn3 lang.ArityFn
-var aotDirectFn4 lang.ArityFn
-var aotDirectFn5 lang.FnFunc1
+var aotDirectFn1 lang.FnFunc1
+var aotDirectFn2 lang.FnFunc2
+var aotDirectFn3 lang.FnFunc1
+var aotDirectFn4 lang.FnFunc1
+var aotDirectFn5 lang.FnFunc0
+var aotDirectFn6 lang.ArityFn
+var aotDirectFn7 lang.FnFunc2
+var aotDirectFn8 lang.FnFunc1
+var aotDirectFn9 lang.FnFunc1
+var aotDirectFn10 lang.FnFunc2
+var aotDirectFn11 lang.FnFunc3
+var aotDirectFn12 lang.FnFunc1
+var aotDirectFn13 lang.ArityFn
+var aotDirectFn14 lang.FnFunc2
+var aotDirectFn15 lang.FnFunc2
+var aotDirectFn16 lang.ArityFn
+var aotDirectFn17 lang.ArityFn
+var aotDirectFn18 lang.FnFunc1
 
-var aotKeywordMapShape0 = lang.NewKeywordMapShape("exit", "out", "err")
+var aotKeywordSite0 lang.KeywordSite
+var aotKeywordMapShape0 = lang.NewKeywordMapShape("type", "cmd")
 
 type aotKeywordMapStorage0 struct {
+	lang.Map
+	values [2]any
+}
+
+func aotKeywordMapNew0(v0 any, v1 any) lang.IPersistentMap {
+	storage := &aotKeywordMapStorage0{}
+	storage.values = [2]any{v0, v1}
+	return lang.InitStaticKeywordMap(
+		&storage.Map,
+		aotKeywordMapShape0,
+		storage.values[:],
+	)
+}
+
+var aotKeywordMapShape1 = lang.NewKeywordMapShape("exit", "cmd", "out", "err")
+
+type aotKeywordMapStorage1 struct {
+	lang.Map
+	values [4]any
+}
+
+func aotKeywordMapNew1(v0 any, v1 any, v2 any, v3 any) lang.IPersistentMap {
+	storage := &aotKeywordMapStorage1{}
+	storage.values = [4]any{v0, v1, v2, v3}
+	return lang.InitStaticKeywordMap(
+		&storage.Map,
+		aotKeywordMapShape1,
+		storage.values[:],
+	)
+}
+
+var aotKeywordSite1 lang.KeywordSite
+var aotKeywordMapShape2 = lang.NewKeywordMapShape("in", "out", "err")
+
+type aotKeywordMapStorage2 struct {
 	lang.Map
 	values [3]any
 }
 
-func aotKeywordMapNew0(v0 any, v1 any, v2 any) lang.IPersistentMap {
-	storage := &aotKeywordMapStorage0{}
+func aotKeywordMapNew2(v0 any, v1 any, v2 any) lang.IPersistentMap {
+	storage := &aotKeywordMapStorage2{}
 	storage.values = [3]any{v0, v1, v2}
 	return lang.InitStaticKeywordMap(
 		&storage.Map,
-		aotKeywordMapShape0,
+		aotKeywordMapShape2,
+		storage.values[:],
+	)
+}
+
+var aotKeywordMapShape3 = lang.NewKeywordMapShape("type")
+
+type aotKeywordMapStorage3 struct {
+	lang.Map
+	values [1]any
+}
+
+func aotKeywordMapNew3(v0 any) lang.IPersistentMap {
+	storage := &aotKeywordMapStorage3{}
+	storage.values = [1]any{v0}
+	return lang.InitStaticKeywordMap(
+		&storage.Map,
+		aotKeywordMapShape3,
+		storage.values[:],
+	)
+}
+
+var aotKeywordMapShape4 = lang.NewKeywordMapShape("out", "err")
+
+type aotKeywordMapStorage4 struct {
+	lang.Map
+	values [2]any
+}
+
+func aotKeywordMapNew4(v0 any, v1 any) lang.IPersistentMap {
+	storage := &aotKeywordMapStorage4{}
+	storage.values = [2]any{v0, v1}
+	return lang.InitStaticKeywordMap(
+		&storage.Map,
+		aotKeywordMapShape4,
 		storage.values[:],
 	)
 }
@@ -123,6 +208,35 @@ func aotLinkBoundFn3(vr *lang.Var) lang.FnFunc3 {
 	return func(p0 any, p1 any, p2 any) any { return lang.Apply3(fn, p0, p1, p2) }
 }
 
+func aotLinkFn4(vr *lang.Var) lang.FnFunc4 {
+	if vr.IsBound() {
+		return aotLinkBoundFn4(vr)
+	}
+	var linked atomic.Pointer[lang.FnFunc4]
+	return func(p0 any, p1 any, p2 any, p3 any) any {
+		if fn := linked.Load(); fn != nil {
+			return (*fn)(p0, p1, p2, p3)
+		}
+		if !vr.IsBound() {
+			return lang.Apply4(checkDerefVar(vr), p0, p1, p2, p3)
+		}
+		fn := aotLinkBoundFn4(vr)
+		linked.Store(&fn)
+		return fn(p0, p1, p2, p3)
+	}
+}
+
+func aotLinkBoundFn4(vr *lang.Var) lang.FnFunc4 {
+	fn := checkDerefVar(vr)
+	if direct, ok := lang.DirectFn4(fn); ok {
+		return direct
+	}
+	if fixed, ok := fn.(lang.FixedArityFn4); ok {
+		return fixed.Invoke4
+	}
+	return func(p0 any, p1 any, p2 any, p3 any) any { return lang.Apply4(fn, p0, p1, p2, p3) }
+}
+
 func init() {
 	runtime.RegisterNSLoader("babashka/process", LoadNS)
 }
@@ -149,68 +263,200 @@ func checkArityGTE(args []any, min int) {
 // LoadNS initializes the namespace "babashka.process"
 func LoadNS() {
 	sym__AMP_ := lang.NewSymbolUnchecked("&")
-	sym_all_DASH_args := lang.NewSymbolUnchecked("all-args")
 	sym_apply := lang.NewSymbolUnchecked("apply")
 	sym_args := lang.NewSymbolUnchecked("args")
-	sym_b := lang.NewSymbolUnchecked("b")
 	sym_babashka_DOT_process := lang.NewSymbolUnchecked("babashka.process")
-	sym_bytes_DASH_to_DASH_str := lang.NewSymbolUnchecked("bytes-to-str")
+	sym_blank_QMARK_ := lang.NewSymbolUnchecked("blank?")
+	sym_buffer := lang.NewSymbolUnchecked("buffer")
+	sym_check := lang.NewSymbolUnchecked("check")
 	sym_clojure_DOT_core := lang.NewSymbolUnchecked("clojure.core")
 	sym_clojure_DOT_string := lang.NewSymbolUnchecked("clojure.string")
+	sym_cmd := lang.NewSymbolUnchecked("cmd")
+	sym_cmd_DASH_env := lang.NewSymbolUnchecked("cmd-env")
+	sym_collected := lang.NewSymbolUnchecked("collected")
 	sym_concat := lang.NewSymbolUnchecked("concat")
+	sym_contains_QMARK_ := lang.NewSymbolUnchecked("contains?")
+	sym_env := lang.NewSymbolUnchecked("env")
+	sym_env_DASH_map := lang.NewSymbolUnchecked("env-map")
+	sym_env_DASH_name := lang.NewSymbolUnchecked("env-name")
+	sym_environ := lang.NewSymbolUnchecked("environ")
+	sym_ex_DASH_info := lang.NewSymbolUnchecked("ex-info")
 	sym_exec := lang.NewSymbolUnchecked("exec")
+	sym_exit_DASH_code := lang.NewSymbolUnchecked("exit-code")
+	sym_extra_DASH_env := lang.NewSymbolUnchecked("extra-env")
+	sym_file_DASH_exists_QMARK_ := lang.NewSymbolUnchecked("file-exists?")
+	sym_in := lang.NewSymbolUnchecked("in")
+	sym_index_DASH_of := lang.NewSymbolUnchecked("index-of")
+	sym_inherit := lang.NewSymbolUnchecked("inherit")
+	sym_inherited := lang.NewSymbolUnchecked("inherited")
+	sym_into_DASH_array := lang.NewSymbolUnchecked("into-array")
 	sym_join := lang.NewSymbolUnchecked("join")
+	sym_k := lang.NewSymbolUnchecked("k")
+	sym_m := lang.NewSymbolUnchecked("m")
+	sym_map := lang.NewSymbolUnchecked("map")
+	sym_merge := lang.NewSymbolUnchecked("merge")
+	sym_name := lang.NewSymbolUnchecked("name")
+	sym_normalize_DASH_opts := lang.NewSymbolUnchecked("normalize-opts")
+	sym_open_DASH_file := lang.NewSymbolUnchecked("open-file")
+	sym_opts := lang.NewSymbolUnchecked("opts")
+	sym_output := lang.NewSymbolUnchecked("output")
+	sym_parse_DASH_args := lang.NewSymbolUnchecked("parse-args")
+	sym_path := lang.NewSymbolUnchecked("path")
+	sym_proc := lang.NewSymbolUnchecked("proc")
 	sym_process := lang.NewSymbolUnchecked("process")
+	sym_reduce := lang.NewSymbolUnchecked("reduce")
+	sym_reduce_DASH_kv := lang.NewSymbolUnchecked("reduce-kv")
 	sym_rest := lang.NewSymbolUnchecked("rest")
+	sym_run := lang.NewSymbolUnchecked("run")
+	sym_s := lang.NewSymbolUnchecked("s")
+	sym_seq_QMARK_ := lang.NewSymbolUnchecked("seq?")
+	sym_sequential_QMARK_ := lang.NewSymbolUnchecked("sequential?")
+	sym_set_DASH_stdin_BANG_ := lang.NewSymbolUnchecked("set-stdin!")
 	sym_sh := lang.NewSymbolUnchecked("sh")
 	sym_shell := lang.NewSymbolUnchecked("shell")
-	sym_split := lang.NewSymbolUnchecked("split")
-	sym_split_DASH_opts := lang.NewSymbolUnchecked("split-opts")
+	sym_spec := lang.NewSymbolUnchecked("spec")
 	sym_str := lang.NewSymbolUnchecked("str")
+	sym_subs := lang.NewSymbolUnchecked("subs")
+	sym_symbol_QMARK_ := lang.NewSymbolUnchecked("symbol?")
+	sym_to_DASH_array := lang.NewSymbolUnchecked("to-array")
+	sym_tokenize := lang.NewSymbolUnchecked("tokenize")
 	sym_vec := lang.NewSymbolUnchecked("vec")
+	sym_wait_DASH_err := lang.NewSymbolUnchecked("wait-err")
+	kw_append := lang.NewKeyword("append")
 	kw_arglists := lang.NewKeyword("arglists")
+	kw_as := lang.NewKeyword("as")
+	kw_babashka_DOT_process_SLASH_error := lang.NewKeyword("babashka.process/error")
+	kw_bytes := lang.NewKeyword("bytes")
+	kw_cmd := lang.NewKeyword("cmd")
 	kw_column := lang.NewKeyword("column")
+	kw_continue := lang.NewKeyword("continue")
+	kw_dir := lang.NewKeyword("dir")
+	kw_discard := lang.NewKeyword("discard")
+	kw_doc := lang.NewKeyword("doc")
 	kw_end_DASH_column := lang.NewKeyword("end-column")
 	kw_end_DASH_line := lang.NewKeyword("end-line")
+	kw_env := lang.NewKeyword("env")
+	kw_err := lang.NewKeyword("err")
+	kw_err_DASH_file := lang.NewKeyword("err-file")
+	kw_exit := lang.NewKeyword("exit")
+	kw_extra_DASH_env := lang.NewKeyword("extra-env")
 	kw_file := lang.NewKeyword("file")
+	kw_in := lang.NewKeyword("in")
+	kw_inherit := lang.NewKeyword("inherit")
+	kw_keys := lang.NewKeyword("keys")
 	kw_line := lang.NewKeyword("line")
 	kw_ns := lang.NewKeyword("ns")
+	kw_out := lang.NewKeyword("out")
+	kw_out_DASH_file := lang.NewKeyword("out-file")
 	kw_private := lang.NewKeyword("private")
-	// var babashka.process/bytes-to-str
-	var_babashka_DOT_process_bytes_DASH_to_DASH_str := lang.InternVarName(sym_babashka_DOT_process, sym_bytes_DASH_to_DASH_str)
+	kw_string := lang.NewKeyword("string")
+	kw_type := lang.NewKeyword("type")
+	kw_write := lang.NewKeyword("write")
+	// var babashka.process/check
+	var_babashka_DOT_process_check := lang.InternVarName(sym_babashka_DOT_process, sym_check)
+	// var babashka.process/cmd-env
+	var_babashka_DOT_process_cmd_DASH_env := lang.InternVarName(sym_babashka_DOT_process, sym_cmd_DASH_env)
+	// var babashka.process/collected
+	var_babashka_DOT_process_collected := lang.InternVarName(sym_babashka_DOT_process, sym_collected)
+	// var babashka.process/env-map
+	var_babashka_DOT_process_env_DASH_map := lang.InternVarName(sym_babashka_DOT_process, sym_env_DASH_map)
+	// var babashka.process/env-name
+	var_babashka_DOT_process_env_DASH_name := lang.InternVarName(sym_babashka_DOT_process, sym_env_DASH_name)
+	// var babashka.process/environ
+	var_babashka_DOT_process_environ := lang.InternVarName(sym_babashka_DOT_process, sym_environ)
 	// var babashka.process/exec
 	var_babashka_DOT_process_exec := lang.InternVarName(sym_babashka_DOT_process, sym_exec)
+	// var babashka.process/exit-code
+	var_babashka_DOT_process_exit_DASH_code := lang.InternVarName(sym_babashka_DOT_process, sym_exit_DASH_code)
+	// var babashka.process/file-exists?
+	var_babashka_DOT_process_file_DASH_exists_QMARK_ := lang.InternVarName(sym_babashka_DOT_process, sym_file_DASH_exists_QMARK_)
+	// var babashka.process/normalize-opts
+	var_babashka_DOT_process_normalize_DASH_opts := lang.InternVarName(sym_babashka_DOT_process, sym_normalize_DASH_opts)
+	// var babashka.process/open-file
+	var_babashka_DOT_process_open_DASH_file := lang.InternVarName(sym_babashka_DOT_process, sym_open_DASH_file)
+	// var babashka.process/output
+	var_babashka_DOT_process_output := lang.InternVarName(sym_babashka_DOT_process, sym_output)
+	// var babashka.process/parse-args
+	var_babashka_DOT_process_parse_DASH_args := lang.InternVarName(sym_babashka_DOT_process, sym_parse_DASH_args)
 	// var babashka.process/process
 	var_babashka_DOT_process_process := lang.InternVarName(sym_babashka_DOT_process, sym_process)
+	// var babashka.process/run
+	var_babashka_DOT_process_run := lang.InternVarName(sym_babashka_DOT_process, sym_run)
+	// var babashka.process/set-stdin!
+	var_babashka_DOT_process_set_DASH_stdin_BANG_ := lang.InternVarName(sym_babashka_DOT_process, sym_set_DASH_stdin_BANG_)
 	// var babashka.process/sh
 	var_babashka_DOT_process_sh := lang.InternVarName(sym_babashka_DOT_process, sym_sh)
 	// var babashka.process/shell
 	var_babashka_DOT_process_shell := lang.InternVarName(sym_babashka_DOT_process, sym_shell)
-	// var babashka.process/split-opts
-	var_babashka_DOT_process_split_DASH_opts := lang.InternVarName(sym_babashka_DOT_process, sym_split_DASH_opts)
+	// var babashka.process/tokenize
+	var_babashka_DOT_process_tokenize := lang.InternVarName(sym_babashka_DOT_process, sym_tokenize)
 	// var clojure.core/apply
 	var_clojure_DOT_core_apply := lang.InternVarName(sym_clojure_DOT_core, sym_apply)
 	// var clojure.core/concat
 	var_clojure_DOT_core_concat := lang.InternVarName(sym_clojure_DOT_core, sym_concat)
+	// var clojure.core/contains?
+	var_clojure_DOT_core_contains_QMARK_ := lang.InternVarName(sym_clojure_DOT_core, sym_contains_QMARK_)
+	// var clojure.core/ex-info
+	var_clojure_DOT_core_ex_DASH_info := lang.InternVarName(sym_clojure_DOT_core, sym_ex_DASH_info)
+	// var clojure.core/into-array
+	var_clojure_DOT_core_into_DASH_array := lang.InternVarName(sym_clojure_DOT_core, sym_into_DASH_array)
+	// var clojure.core/map
+	var_clojure_DOT_core_map := lang.InternVarName(sym_clojure_DOT_core, sym_map)
+	// var clojure.core/merge
+	var_clojure_DOT_core_merge := lang.InternVarName(sym_clojure_DOT_core, sym_merge)
+	// var clojure.core/name
+	var_clojure_DOT_core_name := lang.InternVarName(sym_clojure_DOT_core, sym_name)
+	// var clojure.core/reduce
+	var_clojure_DOT_core_reduce := lang.InternVarName(sym_clojure_DOT_core, sym_reduce)
+	// var clojure.core/reduce-kv
+	var_clojure_DOT_core_reduce_DASH_kv := lang.InternVarName(sym_clojure_DOT_core, sym_reduce_DASH_kv)
 	// var clojure.core/rest
 	var_clojure_DOT_core_rest := lang.InternVarName(sym_clojure_DOT_core, sym_rest)
+	// var clojure.core/seq?
+	var_clojure_DOT_core_seq_QMARK_ := lang.InternVarName(sym_clojure_DOT_core, sym_seq_QMARK_)
+	// var clojure.core/sequential?
+	var_clojure_DOT_core_sequential_QMARK_ := lang.InternVarName(sym_clojure_DOT_core, sym_sequential_QMARK_)
 	// var clojure.core/str
 	var_clojure_DOT_core_str := lang.InternVarName(sym_clojure_DOT_core, sym_str)
+	// var clojure.core/subs
+	var_clojure_DOT_core_subs := lang.InternVarName(sym_clojure_DOT_core, sym_subs)
+	// var clojure.core/symbol?
+	var_clojure_DOT_core_symbol_QMARK_ := lang.InternVarName(sym_clojure_DOT_core, sym_symbol_QMARK_)
+	// var clojure.core/to-array
+	var_clojure_DOT_core_to_DASH_array := lang.InternVarName(sym_clojure_DOT_core, sym_to_DASH_array)
 	// var clojure.core/vec
 	var_clojure_DOT_core_vec := lang.InternVarName(sym_clojure_DOT_core, sym_vec)
+	// var clojure.string/blank?
+	var_clojure_DOT_string_blank_QMARK_ := lang.InternVarName(sym_clojure_DOT_string, sym_blank_QMARK_)
+	// var clojure.string/index-of
+	var_clojure_DOT_string_index_DASH_of := lang.InternVarName(sym_clojure_DOT_string, sym_index_DASH_of)
 	// var clojure.string/join
 	var_clojure_DOT_string_join := lang.InternVarName(sym_clojure_DOT_string, sym_join)
-	// var clojure.string/split
-	var_clojure_DOT_string_split := lang.InternVarName(sym_clojure_DOT_string, sym_split)
-	aotExternalFn0 := aotLinkFn2(var_clojure_DOT_core_apply)
-	aotExternalFn10 := aotLinkFn3(var_clojure_DOT_core_apply)
-	aotExternalFn11 := aotLinkFn1(var_clojure_DOT_core_vec)
-	aotExternalFn13 := aotLinkFn2(var_clojure_DOT_core_str)
-	aotExternalFn14 := aotLinkFn2(var_clojure_DOT_string_join)
-	aotExternalFn6 := aotLinkFn2(var_clojure_DOT_string_split)
-	aotExternalFn7 := aotLinkFn1(var_clojure_DOT_core_str)
-	aotExternalFn8 := aotLinkFn2(var_clojure_DOT_core_concat)
-	aotExternalFn9 := aotLinkFn1(var_clojure_DOT_core_rest)
+	aotExternalFn0 := aotLinkFn1(var_clojure_DOT_core_seq_QMARK_)
+	aotExternalFn10 := aotLinkFn2(var_clojure_DOT_string_join)
+	aotExternalFn11 := aotLinkFn2(var_clojure_DOT_core_merge)
+	aotExternalFn12 := aotLinkFn2(var_clojure_DOT_core_into_DASH_array)
+	aotExternalFn13 := aotLinkFn2(var_clojure_DOT_core_map)
+	aotExternalFn15 := aotLinkFn3(var_clojure_DOT_core_str)
+	aotExternalFn17 := aotLinkFn3(var_clojure_DOT_core_reduce_DASH_kv)
+	aotExternalFn18 := aotLinkFn1(var_clojure_DOT_core_str)
+	aotExternalFn2 := aotLinkFn1(var_clojure_DOT_core_to_DASH_array)
+	aotExternalFn20 := aotLinkFn1(var_clojure_DOT_core_symbol_QMARK_)
+	aotExternalFn21 := aotLinkFn1(var_clojure_DOT_core_name)
+	aotExternalFn22 := aotLinkFn3(var_clojure_DOT_core_reduce)
+	aotExternalFn23 := aotLinkFn2(var_clojure_DOT_string_index_DASH_of)
+	aotExternalFn24 := aotLinkFn3(var_clojure_DOT_core_subs)
+	aotExternalFn25 := aotLinkFn2(var_clojure_DOT_core_subs)
+	aotExternalFn27 := aotLinkFn1(var_clojure_DOT_core_rest)
+	aotExternalFn28 := aotLinkFn1(var_clojure_DOT_core_sequential_QMARK_)
+	aotExternalFn29 := aotLinkFn2(var_clojure_DOT_core_concat)
+	aotExternalFn31 := aotLinkFn1(var_clojure_DOT_core_vec)
+	aotExternalFn32 := aotLinkFn3(var_clojure_DOT_core_apply)
+	aotExternalFn34 := aotLinkFn2(var_clojure_DOT_core_str)
+	aotExternalFn35 := aotLinkFn2(var_clojure_DOT_core_contains_QMARK_)
+	aotExternalFn5 := aotLinkFn2(var_clojure_DOT_core_ex_DASH_info)
+	aotExternalFn8 := aotLinkFn1(var_clojure_DOT_string_blank_QMARK_)
+	aotExternalFn9 := aotLinkFn4(var_clojure_DOT_core_str)
 	// reference fmt to avoid unused import error
 	_ = fmt.Printf
 	// reference reflect to avoid unused import error
@@ -297,381 +543,416 @@ func LoadNS() {
 	var closed0 any
 	var closed1 any
 	var closed2 any
+	var closed3 any
+	var closed4 any
+	var closed5 any
+	var closed6 any
+	var closed7 any
+	var closed8 any
 	{
-		closed0 = aotKeywordMapNew0(int64(1), "", "No command specified")
+		closed0 = lang.NewMap()
 	}
 	{
-		closed1 = regexp6.MustCompile("\\s+")
+		closed1 = aotKeywordMapNew2(kw_inherit, kw_inherit, kw_inherit)
 	}
 	{
-		closed2 = lang.NewMap()
+		closed2 = aotKeywordMapNew2(kw_inherit, kw_inherit, kw_inherit)
 	}
-	// bytes-to-str
 	{
-		tmp0 := sym_bytes_DASH_to_DASH_str
-		var tmp1 lang.FnFunc1
-		tmp1 = lang.FnFunc1(func(p0 any) any {
-			v2 := p0
-			_ = v2
-			_ = "Convert Go []byte to string"
-			tmp3 := lang.Apply2(fmt.Sprintf, "%s", v2)
-			return tmp3
-		})
-		aotDirectFn0 = tmp1
-		var_babashka_DOT_process_bytes_DASH_to_DASH_str = ns.InternWithValue(tmp0, tmp1, true)
-		var_babashka_DOT_process_bytes_DASH_to_DASH_str.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(13), kw_column, int(8), kw_end_DASH_line, int(13), kw_end_DASH_column, int(19), kw_private, true, kw_arglists, lang.NewList(lang.NewVector(sym_b)), kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
-		}, false)
+		closed3 = aotKeywordMapNew3(kw_babashka_DOT_process_SLASH_error)
 	}
-	// sh
 	{
-		tmp0 := sym_sh
-		var tmp1 lang.ArityFn
-		tmp1 = lang.NewArityFn(
-			nil,
-			nil,
-			nil,
-			nil,
-			nil,
-			lang.NewVariadicFn(0, func(args []any, rest lang.ISeq) any {
-				var v2 any = rest
-				_ = v2
-				_ = "Execute command directly (first arg is command, rest are arguments)"
-				var tmp3 any
-				{ // let
-					// let binding "vec__1"
-					tmp4 := aotDirectFn5(v2)
-					var v5 any = tmp4
-					_ = v5
-					// let binding "_opts"
-					tmp6 := runtime.RT.NthDefault(v5, lang.IntCast(int64(0)), nil)
-					var v7 any = tmp6
-					_ = v7
-					// let binding "args"
-					tmp8 := runtime.RT.NthDefault(v5, lang.IntCast(int64(1)), nil)
-					var v9 any = tmp8
-					_ = v9
-					var tmp10 any
-					tmp11 := lang.IsEmpty(v9)
-					if tmp11 {
-						tmp10 = closed0
-					} else {
-						var tmp12 any
-						{ // let
-							// let binding "vec__4"
-							var v13 any = v9
-							_ = v13
-							// let binding "seq__5"
-							tmp14 := lang.Seq(v13)
-							var v15 any = tmp14
-							_ = v15
-							// let binding "first__6"
-							tmp16 := lang.First(v15)
-							var v17 any = tmp16
-							_ = v17
-							// let binding "seq__5"
-							tmp18 := lang.Next(v15)
-							var v19 any = tmp18
-							_ = v19
-							// let binding "cmd-name"
-							var v20 any = v17
-							_ = v20
-							// let binding "cmd-args"
-							var v21 any = v19
-							_ = v21
-							// let binding "command"
-							tmp22 := aotExternalFn7(v20)
-							tmp23 := aotExternalFn6(tmp22, closed1)
-							var v24 any = tmp23
-							_ = v24
-							// let binding "cmd-name"
-							tmp25 := lang.First(v24)
-							var v26 any = tmp25
-							_ = v26
-							// let binding "cmd-args"
-							tmp27 := aotExternalFn9(v24)
-							tmp28 := aotExternalFn8(tmp27, v21)
-							var v29 any = tmp28
-							_ = v29
-							// let binding "cmd"
-							tmp30 := aotExternalFn11(v29)
-							tmp31 := aotExternalFn10(exec4.Command, v26, tmp30)
-							var v32 any = tmp31
-							_ = v32
-							// let binding "vec__7"
-							tmp33, ok := lang.FieldOrMethod(v32, "StdoutPipe")
-							if !ok {
-								panic(lang.NewIllegalArgumentError(fmt.Sprintf("no such field or method on %T: %s", v32, "StdoutPipe")))
-							}
-							var tmp34 any
-							switch reflect.TypeOf(tmp33).Kind() {
-							case reflect.Func:
-								tmp34 = lang.Apply(tmp33, nil)
-							default:
-								tmp34 = tmp33
-							}
-							var v35 any = tmp34
-							_ = v35
-							// let binding "stdout-pipe"
-							tmp36 := runtime.RT.NthDefault(v35, lang.IntCast(int64(0)), nil)
-							var v37 any = tmp36
-							_ = v37
-							// let binding "stdout-err"
-							tmp38 := runtime.RT.NthDefault(v35, lang.IntCast(int64(1)), nil)
-							var v39 any = tmp38
-							_ = v39
-							// let binding "vec__10"
-							tmp40, ok := lang.FieldOrMethod(v32, "StderrPipe")
-							if !ok {
-								panic(lang.NewIllegalArgumentError(fmt.Sprintf("no such field or method on %T: %s", v32, "StderrPipe")))
-							}
-							var tmp41 any
-							switch reflect.TypeOf(tmp40).Kind() {
-							case reflect.Func:
-								tmp41 = lang.Apply(tmp40, nil)
-							default:
-								tmp41 = tmp40
-							}
-							var v42 any = tmp41
-							_ = v42
-							// let binding "stderr-pipe"
-							tmp43 := runtime.RT.NthDefault(v42, lang.IntCast(int64(0)), nil)
-							var v44 any = tmp43
-							_ = v44
-							// let binding "stderr-err"
-							tmp45 := runtime.RT.NthDefault(v42, lang.IntCast(int64(1)), nil)
-							var v46 any = tmp45
-							_ = v46
-							var tmp47 any
-							var tmp48 any
-							{ // let
-								// let binding "or__0__auto__"
-								tmp49 := lang.Identical(v39, nil)
-								tmp50 := !lang.IsTruthy(tmp49)
-								var v51 any = tmp50
-								_ = v51
-								var tmp52 any
-								if lang.IsTruthy(v51) {
-									tmp52 = v51
-								} else {
-									tmp53 := lang.Identical(v46, nil)
-									tmp54 := !lang.IsTruthy(tmp53)
-									tmp52 = tmp54
-								}
-								tmp48 = tmp52
-							} // end let
-							if lang.IsTruthy(tmp48) {
-								tmp49 := aotExternalFn7("Failed to create pipes")
-								tmp50 := aotKeywordMapNew0(int64(1), "", tmp49)
-								tmp47 = tmp50
-							} else {
-								var tmp51 any
-								{ // let
-									// let binding "start-err"
-									tmp52, ok := lang.FieldOrMethod(v32, "Start")
-									if !ok {
-										panic(lang.NewIllegalArgumentError(fmt.Sprintf("no such field or method on %T: %s", v32, "Start")))
-									}
-									var tmp53 any
-									switch reflect.TypeOf(tmp52).Kind() {
-									case reflect.Func:
-										tmp53 = lang.Apply(tmp52, nil)
-									default:
-										tmp53 = tmp52
-									}
-									var v54 any = tmp53
-									_ = v54
-									var tmp55 any
-									tmp56 := lang.Identical(v54, nil)
-									tmp57 := !lang.IsTruthy(tmp56)
-									if tmp57 {
-										tmp58 := aotExternalFn13("Failed to start: ", v54)
-										tmp59 := aotKeywordMapNew0(int64(1), "", tmp58)
-										tmp55 = tmp59
-									} else {
-										var tmp60 any
-										{ // let
-											// let binding "vec__13"
-											tmp61 := lang.Apply1(io5.ReadAll, v37)
-											var v62 any = tmp61
-											_ = v62
-											// let binding "stdout-bytes"
-											tmp63 := runtime.RT.NthDefault(v62, lang.IntCast(int64(0)), nil)
-											var v64 any = tmp63
-											_ = v64
-											// let binding "stdout-read-err"
-											tmp65 := runtime.RT.NthDefault(v62, lang.IntCast(int64(1)), nil)
-											var v66 any = tmp65
-											_ = v66
-											// let binding "vec__16"
-											tmp67 := lang.Apply1(io5.ReadAll, v44)
-											var v68 any = tmp67
-											_ = v68
-											// let binding "stderr-bytes"
-											tmp69 := runtime.RT.NthDefault(v68, lang.IntCast(int64(0)), nil)
-											var v70 any = tmp69
-											_ = v70
-											// let binding "stderr-read-err"
-											tmp71 := runtime.RT.NthDefault(v68, lang.IntCast(int64(1)), nil)
-											var v72 any = tmp71
-											_ = v72
-											// let binding "wait-err"
-											tmp73, ok := lang.FieldOrMethod(v32, "Wait")
-											if !ok {
-												panic(lang.NewIllegalArgumentError(fmt.Sprintf("no such field or method on %T: %s", v32, "Wait")))
-											}
-											var tmp74 any
-											switch reflect.TypeOf(tmp73).Kind() {
-											case reflect.Func:
-												tmp74 = lang.Apply(tmp73, nil)
-											default:
-												tmp74 = tmp73
-											}
-											var v75 any = tmp74
-											_ = v75
-											// let binding "exit-code"
-											var tmp76 any
-											tmp77 := lang.Identical(v75, nil)
-											if lang.IsTruthy(tmp77) {
-												tmp76 = int64(0)
-											} else {
-												tmp78, ok := lang.FieldOrMethod(v32, "ProcessState")
-												if !ok {
-													panic(lang.NewIllegalArgumentError(fmt.Sprintf("no such field or method on %T: %s", v32, "ProcessState")))
-												}
-												var tmp79 any
-												switch reflect.TypeOf(tmp78).Kind() {
-												case reflect.Func:
-													tmp79 = lang.Apply(tmp78, nil)
-												default:
-													tmp79 = tmp78
-												}
-												tmp80, ok := lang.FieldOrMethod(tmp79, "ExitCode")
-												if !ok {
-													panic(lang.NewIllegalArgumentError(fmt.Sprintf("no such field or method on %T: %s", tmp79, "ExitCode")))
-												}
-												var tmp81 any
-												switch reflect.TypeOf(tmp80).Kind() {
-												case reflect.Func:
-													tmp81 = lang.Apply(tmp80, nil)
-												default:
-													tmp81 = tmp80
-												}
-												tmp76 = tmp81
-											}
-											var v82 any = tmp76
-											_ = v82
-											var tmp83 any
-											tmp84 := lang.Identical(v66, nil)
-											if lang.IsTruthy(tmp84) {
-												tmp85 := aotDirectFn0(v64)
-												tmp83 = tmp85
-											} else {
-												tmp83 = ""
-											}
-											var tmp86 any
-											tmp87 := lang.Identical(v72, nil)
-											if lang.IsTruthy(tmp87) {
-												tmp88 := aotDirectFn0(v70)
-												tmp86 = tmp88
-											} else {
-												tmp86 = ""
-											}
-											tmp89 := aotKeywordMapNew0(v82, tmp83, tmp86)
-											tmp60 = tmp89
-										} // end let
-										tmp55 = tmp60
-									}
-									tmp51 = tmp55
-								} // end let
-								tmp47 = tmp51
-							}
-							tmp12 = tmp47
-						} // end let
-						tmp10 = tmp12
-					}
-					tmp3 = tmp10
-				} // end let
-				return tmp3
-			}),
-			0,
-		)
-		aotDirectFn3 = tmp1
-		var_babashka_DOT_process_sh = ns.InternWithValue(tmp0, tmp1, true)
-		var_babashka_DOT_process_sh.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "babashka/process.clj", kw_line, int(26), kw_column, int(7), kw_end_DASH_line, int(26), kw_end_DASH_column, int(8), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_all_DASH_args)), kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
-		}, false)
+		closed4 = lang.NewVector()
 	}
-	// shell
 	{
-		tmp0 := sym_shell
-		var tmp1 lang.ArityFn
-		tmp1 = lang.NewArityFn(
-			nil,
-			nil,
-			nil,
-			nil,
-			nil,
-			lang.NewVariadicFn(0, func(args []any, rest lang.ISeq) any {
-				var v2 any = rest
-				_ = v2
-				_ = "Execute command via /bin/sh -c (joins args into single command string)"
-				var tmp3 any
-				{ // let
-					// let binding "vec__19"
-					tmp4 := aotDirectFn5(v2)
-					var v5 any = tmp4
-					_ = v5
-					// let binding "opts"
-					tmp6 := runtime.RT.NthDefault(v5, lang.IntCast(int64(0)), nil)
-					var v7 any = tmp6
-					_ = v7
-					// let binding "args"
-					tmp8 := runtime.RT.NthDefault(v5, lang.IntCast(int64(1)), nil)
-					var v9 any = tmp8
-					_ = v9
-					// let binding "cmd-str"
-					tmp10 := aotExternalFn14(" ", v9)
-					var v11 any = tmp10
-					_ = v11
-					tmp12 := aotDirectFn3.Invoke4(v7, "/bin/sh", "-c", v11)
-					tmp3 = tmp12
-				} // end let
-				return tmp3
-			}),
-			0,
-		)
-		aotDirectFn4 = tmp1
-		var_babashka_DOT_process_shell = ns.InternWithValue(tmp0, tmp1, true)
-		var_babashka_DOT_process_shell.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "babashka/process.clj", kw_line, int(58), kw_column, int(7), kw_end_DASH_line, int(58), kw_end_DASH_column, int(11), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_all_DASH_args)), kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
-		}, false)
+		closed5 = aotKeywordMapNew3(kw_babashka_DOT_process_SLASH_error)
 	}
-	// split-opts
 	{
-		tmp0 := sym_split_DASH_opts
+		closed6 = aotKeywordMapNew4(kw_string, kw_string)
+	}
+	{
+		closed7 = aotKeywordMapNew2(kw_inherit, kw_inherit, kw_inherit)
+	}
+	{
+		closed8 = lang.NewSet(lang.NewChar(32), lang.NewChar(9), lang.NewChar(10), lang.NewChar(13))
+	}
+	// check
+	{
+		tmp0 := sym_check
 		var tmp1 lang.FnFunc1
 		tmp1 = lang.FnFunc1(func(p0 any) any {
 			v2 := p0
 			_ = v2
 			var tmp3 any
-			tmp4 := lang.First(v2)
-			tmp5 := lang.IsMap(tmp4)
-			if tmp5 {
-				tmp6 := lang.First(v2)
-				tmp7 := aotExternalFn9(v2)
-				tmp8 := lang.NewVector(tmp6, tmp7)
-				tmp3 = tmp8
+			{ // let
+				// let binding "map__38"
+				var v4 any = v2
+				_ = v4
+				// let binding "map__38"
+				var tmp5 any
+				tmp6 := aotExternalFn0(v4)
+				if lang.IsTruthy(tmp6) {
+					var tmp7 any
+					tmp8 := lang.Next(v4)
+					if lang.IsTruthy(tmp8) {
+						tmp9 := aotExternalFn2(v4)
+						tmp10 := lang.Apply1(lang.NewPersistentArrayMapAsIfByAssoc, tmp9)
+						tmp7 = tmp10
+					} else {
+						var tmp11 any
+						tmp12 := lang.IsSeqTruthy(v4)
+						if tmp12 {
+							tmp13 := lang.First(v4)
+							tmp11 = tmp13
+						} else {
+							tmp14 := lang.Apply0(lang.NewMap)
+							tmp11 = tmp14
+						}
+						tmp7 = tmp11
+					}
+					tmp5 = tmp7
+				} else {
+					tmp5 = v4
+				}
+				var v15 any = tmp5
+				_ = v15
+				// let binding "exit"
+				tmp16 := runtime.RT.Get(v15, kw_exit)
+				var v17 any = tmp16
+				_ = v17
+				// let binding "err"
+				tmp18 := runtime.RT.Get(v15, kw_err)
+				var v19 any = tmp18
+				_ = v19
+				// let binding "cmd"
+				tmp20 := runtime.RT.Get(v15, kw_cmd)
+				var v21 any = tmp20
+				_ = v21
+				var tmp22 any
+				tmp23 := lang.Numbers.IsZero(v17)
+				if lang.IsTruthy(tmp23) {
+					tmp22 = v2
+				} else {
+					var tmp24 any
+					var tmp25 any
+					{ // let
+						// let binding "and__0__auto__"
+						tmp26 := lang.IsString(v19)
+						var v27 any = tmp26
+						_ = v27
+						var tmp28 any
+						if lang.IsTruthy(v27) {
+							tmp29 := aotExternalFn8(v19)
+							tmp30 := !lang.IsTruthy(tmp29)
+							tmp28 = tmp30
+						} else {
+							tmp28 = v27
+						}
+						tmp25 = tmp28
+					} // end let
+					if lang.IsTruthy(tmp25) {
+						tmp24 = v19
+					} else {
+						tmp26 := aotExternalFn10(" ", v21)
+						tmp27 := aotExternalFn9("Command failed with exit ", v17, ": ", tmp26)
+						tmp24 = tmp27
+					}
+					var tmp28 any = v2
+					tmp28 = lang.Assoc(tmp28, kw_type, kw_babashka_DOT_process_SLASH_error)
+					tmp29 := aotExternalFn5(tmp24, tmp28)
+					panic(tmp29)
+				}
+				tmp3 = tmp22
+			} // end let
+			return tmp3
+		})
+		aotDirectFn0 = tmp1
+		var_babashka_DOT_process_check = ns.InternWithValue(tmp0, tmp1, true)
+		var_babashka_DOT_process_check.SetMetaLazyMacro(func() lang.IPersistentMap {
+			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(196), kw_column, int(7), kw_end_DASH_line, int(196), kw_end_DASH_column, int(11), kw_arglists, lang.NewList(lang.NewVector(sym_proc)), kw_doc, "Return the result when the process exited with 0, else throw an\n  ex-info whose message is the captured stderr when there is one.", kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
+		}, false)
+	}
+	// cmd-env
+	{
+		tmp0 := sym_cmd_DASH_env
+		var tmp1 lang.FnFunc1
+		tmp1 = lang.FnFunc1(func(p0 any) any {
+			v2 := p0
+			_ = v2
+			var tmp3 any
+			{ // let
+				// let binding "map__23"
+				var v4 any = v2
+				_ = v4
+				// let binding "map__23"
+				var tmp5 any
+				tmp6 := aotExternalFn0(v4)
+				if lang.IsTruthy(tmp6) {
+					var tmp7 any
+					tmp8 := lang.Next(v4)
+					if lang.IsTruthy(tmp8) {
+						tmp9 := aotExternalFn2(v4)
+						tmp10 := lang.Apply1(lang.NewPersistentArrayMapAsIfByAssoc, tmp9)
+						tmp7 = tmp10
+					} else {
+						var tmp11 any
+						tmp12 := lang.IsSeqTruthy(v4)
+						if tmp12 {
+							tmp13 := lang.First(v4)
+							tmp11 = tmp13
+						} else {
+							tmp14 := lang.Apply0(lang.NewMap)
+							tmp11 = tmp14
+						}
+						tmp7 = tmp11
+					}
+					tmp5 = tmp7
+				} else {
+					tmp5 = v4
+				}
+				var v15 any = tmp5
+				_ = v15
+				// let binding "env"
+				tmp16 := runtime.RT.Get(v15, kw_env)
+				var v17 any = tmp16
+				_ = v17
+				// let binding "extra-env"
+				tmp18 := runtime.RT.Get(v15, kw_extra_DASH_env)
+				var v19 any = tmp18
+				_ = v19
+				var tmp20 any
+				var tmp21 any
+				{ // let
+					// let binding "or__0__auto__"
+					var v22 any = v17
+					_ = v22
+					var tmp23 any
+					if lang.IsTruthy(v22) {
+						tmp23 = v22
+					} else {
+						tmp23 = v19
+					}
+					tmp21 = tmp23
+				} // end let
+				if lang.IsTruthy(tmp21) {
+					var tmp22 any
+					{ // let
+						// let binding "base"
+						var tmp23 any
+						if lang.IsTruthy(v17) {
+							tmp24 := aotDirectFn3(v17)
+							tmp23 = tmp24
+						} else {
+							tmp25 := aotDirectFn5()
+							tmp23 = tmp25
+						}
+						var v26 any = tmp23
+						_ = v26
+						// let binding "all"
+						tmp27 := aotDirectFn3(v19)
+						tmp28 := aotExternalFn11(v26, tmp27)
+						var v29 any = tmp28
+						_ = v29
+						tmp30 := reflect.TypeOf("")
+						tmp31 := lang.NewClass(tmp30, "java.lang.String")
+						var tmp32 lang.FnFunc1
+						tmp32 = lang.FnFunc1(func(p0 any) any {
+							v33 := p0
+							_ = v33
+							var tmp34 any
+							{ // let
+								// let binding "vec__25"
+								var v35 any = v33
+								_ = v35
+								// let binding "k"
+								tmp36 := runtime.RT.NthDefault(v35, lang.IntCast(int64(0)), nil)
+								var v37 any = tmp36
+								_ = v37
+								// let binding "v"
+								tmp38 := runtime.RT.NthDefault(v35, lang.IntCast(int64(1)), nil)
+								var v39 any = tmp38
+								_ = v39
+								tmp40 := aotExternalFn15(v37, "=", v39)
+								tmp34 = tmp40
+							} // end let
+							return tmp34
+						})
+						tmp33 := aotExternalFn13(tmp32, v29)
+						tmp34 := aotExternalFn12(tmp31, tmp33)
+						tmp22 = tmp34
+					} // end let
+					tmp20 = tmp22
+				} else {
+				}
+				tmp3 = tmp20
+			} // end let
+			return tmp3
+		})
+		aotDirectFn1 = tmp1
+		var_babashka_DOT_process_cmd_DASH_env = ns.InternWithValue(tmp0, tmp1, true)
+		var_babashka_DOT_process_cmd_DASH_env.SetMetaLazyMacro(func() lang.IPersistentMap {
+			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(109), kw_column, int(8), kw_end_DASH_line, int(109), kw_end_DASH_column, int(14), kw_private, true, kw_arglists, lang.NewList(lang.NewVector(lang.NewMap(kw_keys, lang.NewVector(sym_env, sym_extra_DASH_env)))), kw_doc, "The []string environment for the process, or nil to inherit. :env\n  replaces the whole environment and :extra-env adds to it.", kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
+		}, false)
+	}
+	// collected
+	{
+		tmp0 := sym_collected
+		var tmp1 lang.FnFunc2
+		tmp1 = lang.FnFunc2(func(p0, p1 any) any {
+			v2 := p0
+			_ = v2
+			v3 := p1
+			_ = v3
+			var tmp4 any
+			if lang.IsTruthy(v3) {
+				var tmp5 any
+				tmp6 := lang.Equals(v2, kw_bytes)
+				if tmp6 {
+					tmp7, ok := lang.FieldOrMethod(v3, "Bytes")
+					if !ok {
+						panic(lang.NewIllegalArgumentError(fmt.Sprintf("no such field or method on %T: %s", v3, "Bytes")))
+					}
+					var tmp8 any
+					switch reflect.TypeOf(tmp7).Kind() {
+					case reflect.Func:
+						tmp8 = lang.Apply(tmp7, nil)
+					default:
+						tmp8 = tmp7
+					}
+					tmp5 = tmp8
+				} else {
+					tmp9, ok := lang.FieldOrMethod(v3, "String")
+					if !ok {
+						panic(lang.NewIllegalArgumentError(fmt.Sprintf("no such field or method on %T: %s", v3, "String")))
+					}
+					var tmp10 any
+					switch reflect.TypeOf(tmp9).Kind() {
+					case reflect.Func:
+						tmp10 = lang.Apply(tmp9, nil)
+					default:
+						tmp10 = tmp9
+					}
+					tmp5 = tmp10
+				}
+				tmp4 = tmp5
 			} else {
-				tmp9 := lang.NewVector(closed2, v2)
-				tmp3 = tmp9
+			}
+			return tmp4
+		})
+		aotDirectFn2 = tmp1
+		var_babashka_DOT_process_collected = ns.InternWithValue(tmp0, tmp1, true)
+		var_babashka_DOT_process_collected.SetMetaLazyMacro(func() lang.IPersistentMap {
+			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(151), kw_column, int(8), kw_end_DASH_line, int(151), kw_end_DASH_column, int(16), kw_private, true, kw_arglists, lang.NewList(lang.NewVector(sym_spec, sym_buffer)), kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
+		}, false)
+	}
+	// env-map
+	{
+		tmp0 := sym_env_DASH_map
+		var tmp1 lang.FnFunc1
+		tmp1 = lang.FnFunc1(func(p0 any) any {
+			v2 := p0
+			_ = v2
+			var tmp3 lang.FnFunc3
+			tmp3 = lang.FnFunc3(func(p0, p1, p2 any) any {
+				v4 := p0
+				_ = v4
+				v5 := p1
+				_ = v5
+				v6 := p2
+				_ = v6
+				tmp7 := aotDirectFn4(v5)
+				tmp8 := aotExternalFn18(v6)
+				var tmp9 any = v4
+				tmp9 = lang.Assoc(tmp9, tmp7, tmp8)
+				return tmp9
+			})
+			tmp4 := aotExternalFn17(tmp3, closed0, v2)
+			return tmp4
+		})
+		aotDirectFn3 = tmp1
+		var_babashka_DOT_process_env_DASH_map = ns.InternWithValue(tmp0, tmp1, true)
+		var_babashka_DOT_process_env_DASH_map.SetMetaLazyMacro(func() lang.IPersistentMap {
+			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(96), kw_column, int(8), kw_end_DASH_line, int(96), kw_end_DASH_column, int(14), kw_private, true, kw_arglists, lang.NewList(lang.NewVector(sym_m)), kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
+		}, false)
+	}
+	// env-name
+	{
+		tmp0 := sym_env_DASH_name
+		var tmp1 lang.FnFunc1
+		tmp1 = lang.FnFunc1(func(p0 any) any {
+			v2 := p0
+			_ = v2
+			var tmp3 any
+			var tmp4 any
+			{ // let
+				// let binding "or__0__auto__"
+				tmp5 := lang.IsKeyword(v2)
+				var v6 any = tmp5
+				_ = v6
+				var tmp7 any
+				if lang.IsTruthy(v6) {
+					tmp7 = v6
+				} else {
+					tmp8 := aotExternalFn20(v2)
+					tmp7 = tmp8
+				}
+				tmp4 = tmp7
+			} // end let
+			if lang.IsTruthy(tmp4) {
+				tmp5 := aotExternalFn21(v2)
+				tmp3 = tmp5
+			} else {
+				tmp6 := aotExternalFn18(v2)
+				tmp3 = tmp6
 			}
 			return tmp3
 		})
+		aotDirectFn4 = tmp1
+		var_babashka_DOT_process_env_DASH_name = ns.InternWithValue(tmp0, tmp1, true)
+		var_babashka_DOT_process_env_DASH_name.SetMetaLazyMacro(func() lang.IPersistentMap {
+			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(91), kw_column, int(8), kw_end_DASH_line, int(91), kw_end_DASH_column, int(15), kw_private, true, kw_arglists, lang.NewList(lang.NewVector(sym_k)), kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
+		}, false)
+	}
+	// environ
+	{
+		tmp0 := sym_environ
+		var tmp1 lang.FnFunc0
+		tmp1 = lang.FnFunc0(func() any {
+			var tmp2 lang.FnFunc2
+			tmp2 = lang.FnFunc2(func(p0, p1 any) any {
+				v3 := p0
+				_ = v3
+				v4 := p1
+				_ = v4
+				var tmp5 any
+				{ // let
+					// let binding "index"
+					tmp6 := aotExternalFn23(v4, "=")
+					var v7 any = tmp6
+					_ = v7
+					var tmp8 any
+					if lang.IsTruthy(v7) {
+						tmp9 := aotExternalFn24(v4, int64(0), v7)
+						tmp10 := lang.Numbers.Inc(v7)
+						tmp11 := aotExternalFn25(v4, tmp10)
+						var tmp12 any = v3
+						tmp12 = lang.Assoc(tmp12, tmp9, tmp11)
+						tmp8 = tmp12
+					} else {
+						tmp8 = v3
+					}
+					tmp5 = tmp8
+				} // end let
+				return tmp5
+			})
+			tmp3 := os4.Environ()
+			tmp4 := aotExternalFn22(tmp2, closed0, tmp3)
+			return tmp4
+		})
 		aotDirectFn5 = tmp1
-		var_babashka_DOT_process_split_DASH_opts = ns.InternWithValue(tmp0, tmp1, true)
-		var_babashka_DOT_process_split_DASH_opts.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(21), kw_column, int(8), kw_end_DASH_line, int(21), kw_end_DASH_column, int(17), kw_private, true, kw_arglists, lang.NewList(lang.NewVector(sym_args)), kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
+		var_babashka_DOT_process_environ = ns.InternWithValue(tmp0, tmp1, true)
+		var_babashka_DOT_process_environ.SetMetaLazyMacro(func() lang.IPersistentMap {
+			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(99), kw_column, int(8), kw_end_DASH_line, int(99), kw_end_DASH_column, int(14), kw_private, true, kw_arglists, lang.NewList(lang.NewVector()), kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
 		}, false)
 	}
 	// exec
@@ -687,16 +968,382 @@ func LoadNS() {
 			lang.NewVariadicFn(0, func(args []any, rest lang.ISeq) any {
 				var v2 any = rest
 				_ = v2
-				tmp3 := checkDerefVar(var_babashka_DOT_process_sh)
-				tmp4 := aotExternalFn0(tmp3, v2)
-				return tmp4
+				var tmp3 any
+				{ // let
+					// let binding "vec__48"
+					tmp4 := aotDirectFn12(v2)
+					var v5 any = tmp4
+					_ = v5
+					// let binding "opts"
+					tmp6 := runtime.RT.NthDefault(v5, lang.IntCast(int64(0)), nil)
+					var v7 any = tmp6
+					_ = v7
+					// let binding "args"
+					tmp8 := runtime.RT.NthDefault(v5, lang.IntCast(int64(1)), nil)
+					var v9 any = tmp8
+					_ = v9
+					// let binding "opts"
+					tmp10 := aotExternalFn11(closed1, v7)
+					var v11 any = tmp10
+					_ = v11
+					// let binding "proc"
+					tmp12 := aotDirectFn14(v11, v9)
+					var v13 any = tmp12
+					_ = v13
+					tmp14 := aotKeywordSite0.Get(kw_exit, v13, nil)
+					tmp15 := lang.Apply1(os4.Exit, tmp14)
+					tmp3 = tmp15
+				} // end let
+				return tmp3
 			}),
 			0,
 		)
-		aotDirectFn1 = tmp1
+		aotDirectFn6 = tmp1
 		var_babashka_DOT_process_exec = ns.InternWithValue(tmp0, tmp1, true)
 		var_babashka_DOT_process_exec.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "babashka/process.clj", kw_line, int(66), kw_column, int(7), kw_end_DASH_line, int(66), kw_end_DASH_column, int(10), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_args)), kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
+			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(233), kw_column, int(7), kw_end_DASH_line, int(233), kw_end_DASH_column, int(10), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_args)), kw_doc, "Run a command on the inherited stdin, stdout and stderr and exit this\n  process with its exit code. The process image is not replaced.", kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
+		}, false)
+	}
+	// exit-code
+	{
+		tmp0 := sym_exit_DASH_code
+		var tmp1 lang.FnFunc2
+		tmp1 = lang.FnFunc2(func(p0, p1 any) any {
+			v2 := p0
+			_ = v2
+			v3 := p1
+			_ = v3
+			var tmp4 any
+			tmp5 := lang.Identical(v3, nil)
+			if lang.IsTruthy(tmp5) {
+				tmp4 = int64(0)
+			} else {
+				var tmp6 any
+				{ // let
+					// let binding "state"
+					tmp7, ok := lang.FieldOrMethod(v2, "ProcessState")
+					if !ok {
+						panic(lang.NewIllegalArgumentError(fmt.Sprintf("no such field or method on %T: %s", v2, "ProcessState")))
+					}
+					var tmp8 any
+					switch reflect.TypeOf(tmp7).Kind() {
+					case reflect.Func:
+						tmp8 = lang.Apply(tmp7, nil)
+					default:
+						tmp8 = tmp7
+					}
+					var v9 any = tmp8
+					_ = v9
+					var tmp10 any
+					tmp11 := lang.Identical(v9, nil)
+					if lang.IsTruthy(tmp11) {
+						tmp10 = int64(1)
+					} else {
+						tmp12, ok := lang.FieldOrMethod(v9, "ExitCode")
+						if !ok {
+							panic(lang.NewIllegalArgumentError(fmt.Sprintf("no such field or method on %T: %s", v9, "ExitCode")))
+						}
+						var tmp13 any
+						switch reflect.TypeOf(tmp12).Kind() {
+						case reflect.Func:
+							tmp13 = lang.Apply(tmp12, nil)
+						default:
+							tmp13 = tmp12
+						}
+						tmp10 = tmp13
+					}
+					tmp6 = tmp10
+				} // end let
+				tmp4 = tmp6
+			}
+			return tmp4
+		})
+		aotDirectFn7 = tmp1
+		var_babashka_DOT_process_exit_DASH_code = ns.InternWithValue(tmp0, tmp1, true)
+		var_babashka_DOT_process_exit_DASH_code.SetMetaLazyMacro(func() lang.IPersistentMap {
+			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(161), kw_column, int(8), kw_end_DASH_line, int(161), kw_end_DASH_column, int(16), kw_private, true, kw_arglists, lang.NewList(lang.NewVector(sym_cmd, sym_wait_DASH_err)), kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
+		}, false)
+	}
+	// file-exists?
+	{
+		tmp0 := sym_file_DASH_exists_QMARK_
+		var tmp1 lang.FnFunc1
+		tmp1 = lang.FnFunc1(func(p0 any) any {
+			v2 := p0
+			_ = v2
+			var tmp3 any
+			{ // let
+				// let binding "vec__11"
+				tmp4 := lang.Apply1(os4.Stat, v2)
+				var v5 any = tmp4
+				_ = v5
+				// let binding "_"
+				tmp6 := runtime.RT.NthDefault(v5, lang.IntCast(int64(0)), nil)
+				var v7 any = tmp6
+				_ = v7
+				// let binding "err"
+				tmp8 := runtime.RT.NthDefault(v5, lang.IntCast(int64(1)), nil)
+				var v9 any = tmp8
+				_ = v9
+				tmp10 := lang.Identical(v9, nil)
+				tmp3 = tmp10
+			} // end let
+			return tmp3
+		})
+		aotDirectFn8 = tmp1
+		var_babashka_DOT_process_file_DASH_exists_QMARK_ = ns.InternWithValue(tmp0, tmp1, true)
+		var_babashka_DOT_process_file_DASH_exists_QMARK_.SetMetaLazyMacro(func() lang.IPersistentMap {
+			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(56), kw_column, int(8), kw_end_DASH_line, int(56), kw_end_DASH_column, int(19), kw_private, true, kw_arglists, lang.NewList(lang.NewVector(sym_path)), kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
+		}, false)
+	}
+	// normalize-opts
+	{
+		tmp0 := sym_normalize_DASH_opts
+		var tmp1 lang.FnFunc1
+		tmp1 = lang.FnFunc1(func(p0 any) any {
+			v2 := p0
+			_ = v2
+			var tmp3 any
+			{ // let
+				// let binding "map__21"
+				var v4 any = v2
+				_ = v4
+				// let binding "map__21"
+				var tmp5 any
+				tmp6 := aotExternalFn0(v4)
+				if lang.IsTruthy(tmp6) {
+					var tmp7 any
+					tmp8 := lang.Next(v4)
+					if lang.IsTruthy(tmp8) {
+						tmp9 := aotExternalFn2(v4)
+						tmp10 := lang.Apply1(lang.NewPersistentArrayMapAsIfByAssoc, tmp9)
+						tmp7 = tmp10
+					} else {
+						var tmp11 any
+						tmp12 := lang.IsSeqTruthy(v4)
+						if tmp12 {
+							tmp13 := lang.First(v4)
+							tmp11 = tmp13
+						} else {
+							tmp14 := lang.Apply0(lang.NewMap)
+							tmp11 = tmp14
+						}
+						tmp7 = tmp11
+					}
+					tmp5 = tmp7
+				} else {
+					tmp5 = v4
+				}
+				var v15 any = tmp5
+				_ = v15
+				// let binding "opts"
+				var v16 any = v15
+				_ = v16
+				// let binding "inherit"
+				tmp17 := runtime.RT.Get(v15, kw_inherit)
+				var v18 any = tmp17
+				_ = v18
+				var tmp19 any
+				if lang.IsTruthy(v18) {
+					tmp20 := aotExternalFn11(closed2, v16)
+					tmp19 = tmp20
+				} else {
+					tmp19 = v16
+				}
+				tmp3 = tmp19
+			} // end let
+			return tmp3
+		})
+		aotDirectFn9 = tmp1
+		var_babashka_DOT_process_normalize_DASH_opts = ns.InternWithValue(tmp0, tmp1, true)
+		var_babashka_DOT_process_normalize_DASH_opts.SetMetaLazyMacro(func() lang.IPersistentMap {
+			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(86), kw_column, int(8), kw_end_DASH_line, int(86), kw_end_DASH_column, int(21), kw_private, true, kw_arglists, lang.NewList(lang.NewVector(lang.NewMap(kw_keys, lang.NewVector(sym_inherit), kw_as, sym_opts))), kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
+		}, false)
+	}
+	// open-file
+	{
+		tmp0 := sym_open_DASH_file
+		var tmp1 lang.FnFunc2
+		tmp1 = lang.FnFunc2(func(p0, p1 any) any {
+			v2 := p0
+			_ = v2
+			v3 := p1
+			_ = v3
+			var tmp4 any
+			{ // let
+				// let binding "vec__28"
+				var tmp5 any
+				tmp6 := lang.Equals(v2, kw_append)
+				if tmp6 {
+					tmp7 := lang.Apply3(os4.OpenFile, v3, int64(1089), int64(420))
+					tmp5 = tmp7
+				} else {
+					tmp8 := lang.Apply1(os4.Create, v3)
+					tmp5 = tmp8
+				}
+				var v9 any = tmp5
+				_ = v9
+				// let binding "file"
+				tmp10 := runtime.RT.NthDefault(v9, lang.IntCast(int64(0)), nil)
+				var v11 any = tmp10
+				_ = v11
+				// let binding "err"
+				tmp12 := runtime.RT.NthDefault(v9, lang.IntCast(int64(1)), nil)
+				var v13 any = tmp12
+				_ = v13
+				var tmp14 any
+				if lang.IsTruthy(v13) {
+					tmp15, ok := lang.FieldOrMethod(v13, "Error")
+					if !ok {
+						panic(lang.NewIllegalArgumentError(fmt.Sprintf("no such field or method on %T: %s", v13, "Error")))
+					}
+					var tmp16 any
+					switch reflect.TypeOf(tmp15).Kind() {
+					case reflect.Func:
+						tmp16 = lang.Apply(tmp15, nil)
+					default:
+						tmp16 = tmp15
+					}
+					tmp17 := aotExternalFn5(tmp16, closed3)
+					panic(tmp17)
+				} else {
+				}
+				_ = tmp14
+				tmp4 = v11
+			} // end let
+			return tmp4
+		})
+		aotDirectFn10 = tmp1
+		var_babashka_DOT_process_open_DASH_file = ns.InternWithValue(tmp0, tmp1, true)
+		var_babashka_DOT_process_open_DASH_file.SetMetaLazyMacro(func() lang.IPersistentMap {
+			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(125), kw_column, int(8), kw_end_DASH_line, int(125), kw_end_DASH_column, int(16), kw_private, true, kw_arglists, lang.NewList(lang.NewVector(sym_spec, sym_path)), kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
+		}, false)
+	}
+	// output
+	{
+		tmp0 := sym_output
+		var tmp1 lang.FnFunc3
+		tmp1 = lang.FnFunc3(func(p0, p1, p2 any) any {
+			v2 := p0
+			_ = v2
+			v3 := p1
+			_ = v3
+			v4 := p2
+			_ = v4
+			var tmp5 any
+			var tmp6 any
+			{ // let
+				// let binding "or__0__auto__"
+				tmp7 := lang.Identical(v2, nil)
+				var v8 any = tmp7
+				_ = v8
+				var tmp9 any
+				if lang.IsTruthy(v8) {
+					tmp9 = v8
+				} else {
+					var tmp10 any
+					{ // let
+						// let binding "or__0__auto__"
+						tmp11 := lang.Equals(v2, kw_string)
+						var v12 any = tmp11
+						_ = v12
+						var tmp13 any
+						if lang.IsTruthy(v12) {
+							tmp13 = v12
+						} else {
+							tmp14 := lang.Equals(v2, kw_bytes)
+							tmp13 = tmp14
+						}
+						tmp10 = tmp13
+					} // end let
+					tmp9 = tmp10
+				}
+				tmp6 = tmp9
+			} // end let
+			if lang.IsTruthy(tmp6) {
+				var tmp7 any
+				{ // let
+					// let binding "buffer"
+					tmp8 := reflect.TypeOf((*bytes5.Buffer)(nil)).Elem()
+					tmp9 := lang.NewHostInstance(tmp8)
+					var v10 any = tmp9
+					_ = v10
+					tmp11 := lang.NewVector(v10, v10, nil)
+					tmp7 = tmp11
+				} // end let
+				tmp5 = tmp7
+			} else {
+				var tmp8 any
+				tmp9 := lang.Equals(v2, kw_inherit)
+				if tmp9 {
+					tmp10 := lang.NewVector(v3, nil, nil)
+					tmp8 = tmp10
+				} else {
+					var tmp11 any
+					tmp12 := lang.Equals(v2, kw_discard)
+					if tmp12 {
+						tmp13 := lang.NewVector(io6.Discard, nil, nil)
+						tmp11 = tmp13
+					} else {
+						var tmp14 any
+						tmp15 := lang.IsString(v2)
+						if tmp15 {
+							var tmp16 any
+							{ // let
+								// let binding "file"
+								tmp17 := aotDirectFn10(kw_write, v2)
+								var v18 any = tmp17
+								_ = v18
+								tmp19 := lang.NewVector(v18, nil, v18)
+								tmp16 = tmp19
+							} // end let
+							tmp14 = tmp16
+						} else {
+							var tmp17 any
+							var tmp18 any
+							{ // let
+								// let binding "or__0__auto__"
+								tmp19 := lang.Equals(v2, kw_write)
+								var v20 any = tmp19
+								_ = v20
+								var tmp21 any
+								if lang.IsTruthy(v20) {
+									tmp21 = v20
+								} else {
+									tmp22 := lang.Equals(v2, kw_append)
+									tmp21 = tmp22
+								}
+								tmp18 = tmp21
+							} // end let
+							if lang.IsTruthy(tmp18) {
+								var tmp19 any
+								{ // let
+									// let binding "file"
+									tmp20 := aotDirectFn10(v2, v4)
+									var v21 any = tmp20
+									_ = v21
+									tmp22 := lang.NewVector(v21, nil, v21)
+									tmp19 = tmp22
+								} // end let
+								tmp17 = tmp19
+							} else {
+								tmp20 := lang.NewVector(v2, nil, nil)
+								tmp17 = tmp20
+							}
+							tmp14 = tmp17
+						}
+						tmp11 = tmp14
+					}
+					tmp8 = tmp11
+				}
+				tmp5 = tmp8
+			}
+			return tmp5
+		})
+		aotDirectFn11 = tmp1
+		var_babashka_DOT_process_output = ns.InternWithValue(tmp0, tmp1, true)
+		var_babashka_DOT_process_output.SetMetaLazyMacro(func() lang.IPersistentMap {
+			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(135), kw_column, int(8), kw_end_DASH_line, int(135), kw_end_DASH_column, int(13), kw_private, true, kw_arglists, lang.NewList(lang.NewVector(sym_spec, sym_inherited, sym_path)), kw_doc, "Resolve an :out or :err option into [writer buffer file]. The buffer\n  is set when the output is collected, the file when it must be closed.", kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
 		}, false)
 	}
 	// process
@@ -712,16 +1359,1018 @@ func LoadNS() {
 			lang.NewVariadicFn(0, func(args []any, rest lang.ISeq) any {
 				var v2 any = rest
 				_ = v2
-				tmp3 := checkDerefVar(var_babashka_DOT_process_shell)
-				tmp4 := aotExternalFn0(tmp3, v2)
-				return tmp4
+				var tmp3 any
+				{ // let
+					// let binding "vec__39"
+					tmp4 := aotDirectFn12(v2)
+					var v5 any = tmp4
+					_ = v5
+					// let binding "opts"
+					tmp6 := runtime.RT.NthDefault(v5, lang.IntCast(int64(0)), nil)
+					var v7 any = tmp6
+					_ = v7
+					// let binding "args"
+					tmp8 := runtime.RT.NthDefault(v5, lang.IntCast(int64(1)), nil)
+					var v9 any = tmp8
+					_ = v9
+					tmp10 := aotDirectFn14(v7, v9)
+					tmp3 = tmp10
+				} // end let
+				return tmp3
 			}),
 			0,
 		)
-		aotDirectFn2 = tmp1
+		aotDirectFn13 = tmp1
 		var_babashka_DOT_process_process = ns.InternWithValue(tmp0, tmp1, true)
 		var_babashka_DOT_process_process.SetMetaLazyMacro(func() lang.IPersistentMap {
-			return lang.NewMap(kw_file, "babashka/process.clj", kw_line, int(65), kw_column, int(7), kw_end_DASH_line, int(65), kw_end_DASH_column, int(13), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_args)), kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
+			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(210), kw_column, int(7), kw_end_DASH_line, int(210), kw_end_DASH_column, int(13), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_args)), kw_doc, "Run a command. Output not sent elsewhere by :out and :err is\n  collected as strings.", kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
+		}, false)
+	}
+	// run
+	{
+		tmp0 := sym_run
+		var tmp1 lang.FnFunc2
+		tmp1 = lang.FnFunc2(func(p0, p1 any) any {
+			v2 := p0
+			_ = v2
+			v3 := p1
+			_ = v3
+			var tmp4 any
+			{ // let
+				// let binding "opts"
+				tmp5 := aotDirectFn9(v2)
+				var v6 any = tmp5
+				_ = v6
+				// let binding "map__31"
+				var v7 any = v6
+				_ = v7
+				// let binding "map__31"
+				var tmp8 any
+				tmp9 := aotExternalFn0(v7)
+				if lang.IsTruthy(tmp9) {
+					var tmp10 any
+					tmp11 := lang.Next(v7)
+					if lang.IsTruthy(tmp11) {
+						tmp12 := aotExternalFn2(v7)
+						tmp13 := lang.Apply1(lang.NewPersistentArrayMapAsIfByAssoc, tmp12)
+						tmp10 = tmp13
+					} else {
+						var tmp14 any
+						tmp15 := lang.IsSeqTruthy(v7)
+						if tmp15 {
+							tmp16 := lang.First(v7)
+							tmp14 = tmp16
+						} else {
+							tmp17 := lang.Apply0(lang.NewMap)
+							tmp14 = tmp17
+						}
+						tmp10 = tmp14
+					}
+					tmp8 = tmp10
+				} else {
+					tmp8 = v7
+				}
+				var v18 any = tmp8
+				_ = v18
+				// let binding "in"
+				tmp19 := runtime.RT.Get(v18, kw_in)
+				var v20 any = tmp19
+				_ = v20
+				// let binding "out"
+				tmp21 := runtime.RT.Get(v18, kw_out)
+				var v22 any = tmp21
+				_ = v22
+				// let binding "err"
+				tmp23 := runtime.RT.Get(v18, kw_err)
+				var v24 any = tmp23
+				_ = v24
+				// let binding "dir"
+				tmp25 := runtime.RT.Get(v18, kw_dir)
+				var v26 any = tmp25
+				_ = v26
+				// let binding "out-file"
+				tmp27 := runtime.RT.Get(v18, kw_out_DASH_file)
+				var v28 any = tmp27
+				_ = v28
+				// let binding "err-file"
+				tmp29 := runtime.RT.Get(v18, kw_err_DASH_file)
+				var v30 any = tmp29
+				_ = v30
+				// let binding "cmd"
+				tmp31 := lang.First(v3)
+				tmp32 := aotExternalFn27(v3)
+				tmp33 := aotExternalFn31(tmp32)
+				tmp34 := aotExternalFn32(exec7.Command, tmp31, tmp33)
+				var v35 any = tmp34
+				_ = v35
+				// let binding "env"
+				tmp36 := aotDirectFn1(v6)
+				var v37 any = tmp36
+				_ = v37
+				// let binding "vec__32"
+				tmp38 := aotDirectFn11(v22, os4.Stdout, v28)
+				var v39 any = tmp38
+				_ = v39
+				// let binding "out-w"
+				tmp40 := runtime.RT.NthDefault(v39, lang.IntCast(int64(0)), nil)
+				var v41 any = tmp40
+				_ = v41
+				// let binding "out-buf"
+				tmp42 := runtime.RT.NthDefault(v39, lang.IntCast(int64(1)), nil)
+				var v43 any = tmp42
+				_ = v43
+				// let binding "out-file"
+				tmp44 := runtime.RT.NthDefault(v39, lang.IntCast(int64(2)), nil)
+				var v45 any = tmp44
+				_ = v45
+				// let binding "vec__35"
+				var tmp46 any
+				tmp47 := lang.Equals(v24, kw_out)
+				if tmp47 {
+					tmp48 := lang.NewVector(v41, nil, nil)
+					tmp46 = tmp48
+				} else {
+					tmp49 := aotDirectFn11(v24, os4.Stderr, v30)
+					tmp46 = tmp49
+				}
+				var v50 any = tmp46
+				_ = v50
+				// let binding "err-w"
+				tmp51 := runtime.RT.NthDefault(v50, lang.IntCast(int64(0)), nil)
+				var v52 any = tmp51
+				_ = v52
+				// let binding "err-buf"
+				tmp53 := runtime.RT.NthDefault(v50, lang.IntCast(int64(1)), nil)
+				var v54 any = tmp53
+				_ = v54
+				// let binding "err-file"
+				tmp55 := runtime.RT.NthDefault(v50, lang.IntCast(int64(2)), nil)
+				var v56 any = tmp55
+				_ = v56
+				var tmp57 any
+				if lang.IsTruthy(v26) {
+					tmp58 := aotExternalFn18(v26)
+					// set! host field
+					var tmp59 any
+					{
+						targetV := reflect.ValueOf(v35)
+						if targetV.Kind() == reflect.Ptr {
+							targetV = targetV.Elem()
+						}
+						fieldVal := targetV.FieldByName("Dir")
+						if !fieldVal.IsValid() {
+							panic(fmt.Errorf("no such field Dir"))
+						}
+						if !fieldVal.CanSet() {
+							panic(fmt.Errorf("cannot set field Dir"))
+						}
+						valV := reflect.ValueOf(tmp58)
+						if !valV.IsValid() {
+							switch fieldVal.Kind() {
+							case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice, reflect.UnsafePointer:
+								fieldVal.Set(reflect.Zero(fieldVal.Type()))
+							default:
+								panic(fmt.Errorf("cannot set field Dir to nil"))
+							}
+						} else {
+							fieldVal.Set(valV)
+						}
+						tmp59 = tmp58
+					}
+					tmp57 = tmp59
+				} else {
+				}
+				_ = tmp57
+				var tmp60 any
+				if lang.IsTruthy(v37) {
+					// set! host field
+					var tmp61 any
+					{
+						targetV := reflect.ValueOf(v35)
+						if targetV.Kind() == reflect.Ptr {
+							targetV = targetV.Elem()
+						}
+						fieldVal := targetV.FieldByName("Env")
+						if !fieldVal.IsValid() {
+							panic(fmt.Errorf("no such field Env"))
+						}
+						if !fieldVal.CanSet() {
+							panic(fmt.Errorf("cannot set field Env"))
+						}
+						valV := reflect.ValueOf(v37)
+						if !valV.IsValid() {
+							switch fieldVal.Kind() {
+							case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice, reflect.UnsafePointer:
+								fieldVal.Set(reflect.Zero(fieldVal.Type()))
+							default:
+								panic(fmt.Errorf("cannot set field Env to nil"))
+							}
+						} else {
+							fieldVal.Set(valV)
+						}
+						tmp61 = v37
+					}
+					tmp60 = tmp61
+				} else {
+				}
+				_ = tmp60
+				tmp62 := aotDirectFn15(v35, v20)
+				_ = tmp62
+				// set! host field
+				var tmp63 any
+				{
+					targetV := reflect.ValueOf(v35)
+					if targetV.Kind() == reflect.Ptr {
+						targetV = targetV.Elem()
+					}
+					fieldVal := targetV.FieldByName("Stdout")
+					if !fieldVal.IsValid() {
+						panic(fmt.Errorf("no such field Stdout"))
+					}
+					if !fieldVal.CanSet() {
+						panic(fmt.Errorf("cannot set field Stdout"))
+					}
+					valV := reflect.ValueOf(v41)
+					if !valV.IsValid() {
+						switch fieldVal.Kind() {
+						case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice, reflect.UnsafePointer:
+							fieldVal.Set(reflect.Zero(fieldVal.Type()))
+						default:
+							panic(fmt.Errorf("cannot set field Stdout to nil"))
+						}
+					} else {
+						fieldVal.Set(valV)
+					}
+					tmp63 = v41
+				}
+				_ = tmp63
+				// set! host field
+				var tmp64 any
+				{
+					targetV := reflect.ValueOf(v35)
+					if targetV.Kind() == reflect.Ptr {
+						targetV = targetV.Elem()
+					}
+					fieldVal := targetV.FieldByName("Stderr")
+					if !fieldVal.IsValid() {
+						panic(fmt.Errorf("no such field Stderr"))
+					}
+					if !fieldVal.CanSet() {
+						panic(fmt.Errorf("cannot set field Stderr"))
+					}
+					valV := reflect.ValueOf(v52)
+					if !valV.IsValid() {
+						switch fieldVal.Kind() {
+						case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice, reflect.UnsafePointer:
+							fieldVal.Set(reflect.Zero(fieldVal.Type()))
+						default:
+							panic(fmt.Errorf("cannot set field Stderr to nil"))
+						}
+					} else {
+						fieldVal.Set(valV)
+					}
+					tmp64 = v52
+				}
+				_ = tmp64
+				var tmp65 any
+				{ // let
+					// let binding "start-err"
+					tmp66, ok := lang.FieldOrMethod(v35, "Start")
+					if !ok {
+						panic(lang.NewIllegalArgumentError(fmt.Sprintf("no such field or method on %T: %s", v35, "Start")))
+					}
+					var tmp67 any
+					switch reflect.TypeOf(tmp66).Kind() {
+					case reflect.Func:
+						tmp67 = lang.Apply(tmp66, nil)
+					default:
+						tmp67 = tmp66
+					}
+					var v68 any = tmp67
+					_ = v68
+					var tmp69 any
+					if lang.IsTruthy(v68) {
+						tmp70, ok := lang.FieldOrMethod(v68, "Error")
+						if !ok {
+							panic(lang.NewIllegalArgumentError(fmt.Sprintf("no such field or method on %T: %s", v68, "Error")))
+						}
+						var tmp71 any
+						switch reflect.TypeOf(tmp70).Kind() {
+						case reflect.Func:
+							tmp71 = lang.Apply(tmp70, nil)
+						default:
+							tmp71 = tmp70
+						}
+						tmp72 := aotKeywordMapNew0(kw_babashka_DOT_process_SLASH_error, v3)
+						tmp73 := aotExternalFn5(tmp71, tmp72)
+						panic(tmp73)
+					} else {
+					}
+					tmp65 = tmp69
+				} // end let
+				_ = tmp65
+				var tmp66 any
+				{ // let
+					// let binding "wait-err"
+					tmp67, ok := lang.FieldOrMethod(v35, "Wait")
+					if !ok {
+						panic(lang.NewIllegalArgumentError(fmt.Sprintf("no such field or method on %T: %s", v35, "Wait")))
+					}
+					var tmp68 any
+					switch reflect.TypeOf(tmp67).Kind() {
+					case reflect.Func:
+						tmp68 = lang.Apply(tmp67, nil)
+					default:
+						tmp68 = tmp67
+					}
+					var v69 any = tmp68
+					_ = v69
+					// let binding "exit"
+					tmp70 := aotDirectFn7(v35, v69)
+					var v71 any = tmp70
+					_ = v71
+					var tmp72 any
+					if lang.IsTruthy(v45) {
+						tmp73, ok := lang.FieldOrMethod(v45, "Close")
+						if !ok {
+							panic(lang.NewIllegalArgumentError(fmt.Sprintf("no such field or method on %T: %s", v45, "Close")))
+						}
+						var tmp74 any
+						switch reflect.TypeOf(tmp73).Kind() {
+						case reflect.Func:
+							tmp74 = lang.Apply(tmp73, nil)
+						default:
+							tmp74 = tmp73
+						}
+						tmp72 = tmp74
+					} else {
+					}
+					_ = tmp72
+					var tmp75 any
+					if lang.IsTruthy(v56) {
+						tmp76, ok := lang.FieldOrMethod(v56, "Close")
+						if !ok {
+							panic(lang.NewIllegalArgumentError(fmt.Sprintf("no such field or method on %T: %s", v56, "Close")))
+						}
+						var tmp77 any
+						switch reflect.TypeOf(tmp76).Kind() {
+						case reflect.Func:
+							tmp77 = lang.Apply(tmp76, nil)
+						default:
+							tmp77 = tmp76
+						}
+						tmp75 = tmp77
+					} else {
+					}
+					_ = tmp75
+					tmp78 := aotDirectFn2(v22, v43)
+					var tmp79 any
+					tmp80 := lang.Equals(v24, kw_out)
+					if tmp80 {
+						tmp79 = ""
+					} else {
+						tmp81 := aotDirectFn2(v24, v54)
+						tmp79 = tmp81
+					}
+					tmp82 := aotKeywordMapNew1(v71, v3, tmp78, tmp79)
+					tmp66 = tmp82
+				} // end let
+				tmp4 = tmp66
+			} // end let
+			return tmp4
+		})
+		aotDirectFn14 = tmp1
+		var_babashka_DOT_process_run = ns.InternWithValue(tmp0, tmp1, true)
+		var_babashka_DOT_process_run.SetMetaLazyMacro(func() lang.IPersistentMap {
+			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(167), kw_column, int(8), kw_end_DASH_line, int(167), kw_end_DASH_column, int(10), kw_private, true, kw_arglists, lang.NewList(lang.NewVector(sym_opts, sym_args)), kw_doc, "Run the command to completion with the given options and return the\n  result map.", kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
+		}, false)
+	}
+	// set-stdin!
+	{
+		tmp0 := sym_set_DASH_stdin_BANG_
+		var tmp1 lang.FnFunc2
+		tmp1 = lang.FnFunc2(func(p0, p1 any) any {
+			v2 := p0
+			_ = v2
+			v3 := p1
+			_ = v3
+			var tmp4 any
+			tmp5 := lang.Identical(v3, nil)
+			if lang.IsTruthy(tmp5) {
+			} else {
+				var tmp6 any
+				tmp7 := lang.Equals(v3, kw_inherit)
+				if tmp7 {
+					// set! host field
+					var tmp8 any
+					{
+						targetV := reflect.ValueOf(v2)
+						if targetV.Kind() == reflect.Ptr {
+							targetV = targetV.Elem()
+						}
+						fieldVal := targetV.FieldByName("Stdin")
+						if !fieldVal.IsValid() {
+							panic(fmt.Errorf("no such field Stdin"))
+						}
+						if !fieldVal.CanSet() {
+							panic(fmt.Errorf("cannot set field Stdin"))
+						}
+						valV := reflect.ValueOf(os4.Stdin)
+						if !valV.IsValid() {
+							switch fieldVal.Kind() {
+							case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice, reflect.UnsafePointer:
+								fieldVal.Set(reflect.Zero(fieldVal.Type()))
+							default:
+								panic(fmt.Errorf("cannot set field Stdin to nil"))
+							}
+						} else {
+							fieldVal.Set(valV)
+						}
+						tmp8 = os4.Stdin
+					}
+					tmp6 = tmp8
+				} else {
+					var tmp9 any
+					tmp10 := lang.IsString(v3)
+					if tmp10 {
+						tmp11 := lang.Apply1(strings8.NewReader, v3)
+						// set! host field
+						var tmp12 any
+						{
+							targetV := reflect.ValueOf(v2)
+							if targetV.Kind() == reflect.Ptr {
+								targetV = targetV.Elem()
+							}
+							fieldVal := targetV.FieldByName("Stdin")
+							if !fieldVal.IsValid() {
+								panic(fmt.Errorf("no such field Stdin"))
+							}
+							if !fieldVal.CanSet() {
+								panic(fmt.Errorf("cannot set field Stdin"))
+							}
+							valV := reflect.ValueOf(tmp11)
+							if !valV.IsValid() {
+								switch fieldVal.Kind() {
+								case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice, reflect.UnsafePointer:
+									fieldVal.Set(reflect.Zero(fieldVal.Type()))
+								default:
+									panic(fmt.Errorf("cannot set field Stdin to nil"))
+								}
+							} else {
+								fieldVal.Set(valV)
+							}
+							tmp12 = tmp11
+						}
+						tmp9 = tmp12
+					} else {
+						// set! host field
+						var tmp13 any
+						{
+							targetV := reflect.ValueOf(v2)
+							if targetV.Kind() == reflect.Ptr {
+								targetV = targetV.Elem()
+							}
+							fieldVal := targetV.FieldByName("Stdin")
+							if !fieldVal.IsValid() {
+								panic(fmt.Errorf("no such field Stdin"))
+							}
+							if !fieldVal.CanSet() {
+								panic(fmt.Errorf("cannot set field Stdin"))
+							}
+							valV := reflect.ValueOf(v3)
+							if !valV.IsValid() {
+								switch fieldVal.Kind() {
+								case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice, reflect.UnsafePointer:
+									fieldVal.Set(reflect.Zero(fieldVal.Type()))
+								default:
+									panic(fmt.Errorf("cannot set field Stdin to nil"))
+								}
+							} else {
+								fieldVal.Set(valV)
+							}
+							tmp13 = v3
+						}
+						tmp9 = tmp13
+					}
+					tmp6 = tmp9
+				}
+				tmp4 = tmp6
+			}
+			return tmp4
+		})
+		aotDirectFn15 = tmp1
+		var_babashka_DOT_process_set_DASH_stdin_BANG_ = ns.InternWithValue(tmp0, tmp1, true)
+		var_babashka_DOT_process_set_DASH_stdin_BANG_.SetMetaLazyMacro(func() lang.IPersistentMap {
+			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(118), kw_column, int(8), kw_end_DASH_line, int(118), kw_end_DASH_column, int(17), kw_private, true, kw_arglists, lang.NewList(lang.NewVector(sym_cmd, sym_in)), kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
+		}, false)
+	}
+	// sh
+	{
+		tmp0 := sym_sh
+		var tmp1 lang.ArityFn
+		tmp1 = lang.NewArityFn(
+			nil,
+			nil,
+			nil,
+			nil,
+			nil,
+			lang.NewVariadicFn(0, func(args []any, rest lang.ISeq) any {
+				var v2 any = rest
+				_ = v2
+				var tmp3 any
+				{ // let
+					// let binding "vec__42"
+					tmp4 := aotDirectFn12(v2)
+					var v5 any = tmp4
+					_ = v5
+					// let binding "opts"
+					tmp6 := runtime.RT.NthDefault(v5, lang.IntCast(int64(0)), nil)
+					var v7 any = tmp6
+					_ = v7
+					// let binding "args"
+					tmp8 := runtime.RT.NthDefault(v5, lang.IntCast(int64(1)), nil)
+					var v9 any = tmp8
+					_ = v9
+					tmp10 := aotExternalFn11(closed6, v7)
+					tmp11 := aotDirectFn14(tmp10, v9)
+					tmp3 = tmp11
+				} // end let
+				return tmp3
+			}),
+			0,
+		)
+		aotDirectFn16 = tmp1
+		var_babashka_DOT_process_sh = ns.InternWithValue(tmp0, tmp1, true)
+		var_babashka_DOT_process_sh.SetMetaLazyMacro(func() lang.IPersistentMap {
+			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(217), kw_column, int(7), kw_end_DASH_line, int(217), kw_end_DASH_column, int(8), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_args)), kw_doc, "Run a command and return its result with :out and :err as strings. The\n  exit code is not checked.", kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
+		}, false)
+	}
+	// shell
+	{
+		tmp0 := sym_shell
+		var tmp1 lang.ArityFn
+		tmp1 = lang.NewArityFn(
+			nil,
+			nil,
+			nil,
+			nil,
+			nil,
+			lang.NewVariadicFn(0, func(args []any, rest lang.ISeq) any {
+				var v2 any = rest
+				_ = v2
+				var tmp3 any
+				{ // let
+					// let binding "vec__45"
+					tmp4 := aotDirectFn12(v2)
+					var v5 any = tmp4
+					_ = v5
+					// let binding "opts"
+					tmp6 := runtime.RT.NthDefault(v5, lang.IntCast(int64(0)), nil)
+					var v7 any = tmp6
+					_ = v7
+					// let binding "args"
+					tmp8 := runtime.RT.NthDefault(v5, lang.IntCast(int64(1)), nil)
+					var v9 any = tmp8
+					_ = v9
+					// let binding "opts"
+					tmp10 := aotExternalFn11(closed7, v7)
+					var v11 any = tmp10
+					_ = v11
+					// let binding "proc"
+					tmp12 := aotDirectFn14(v11, v9)
+					var v13 any = tmp12
+					_ = v13
+					var tmp14 any
+					tmp15 := aotKeywordSite1.Get(kw_continue, v11, nil)
+					if lang.IsTruthy(tmp15) {
+						tmp14 = v13
+					} else {
+						tmp16 := aotDirectFn0(v13)
+						tmp14 = tmp16
+					}
+					tmp3 = tmp14
+				} // end let
+				return tmp3
+			}),
+			0,
+		)
+		aotDirectFn17 = tmp1
+		var_babashka_DOT_process_shell = ns.InternWithValue(tmp0, tmp1, true)
+		var_babashka_DOT_process_shell.SetMetaLazyMacro(func() lang.IPersistentMap {
+			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(224), kw_column, int(7), kw_end_DASH_line, int(224), kw_end_DASH_column, int(11), kw_arglists, lang.NewList(lang.NewVector(sym__AMP_, sym_args)), kw_doc, "Run a command on the inherited stdin, stdout and stderr and throw when\n  it exits nonzero, unless :continue is set.", kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
+		}, false)
+	}
+	// tokenize
+	{
+		tmp0 := sym_tokenize
+		var tmp1 lang.FnFunc1
+		tmp1 = lang.FnFunc1(func(p0 any) any {
+			v2 := p0
+			_ = v2
+			var tmp3 any
+			{ // let
+				// let binding "G__4"
+				tmp4 := lang.Seq(v2)
+				var v5 any = tmp4
+				_ = v5
+				// let binding "vec__5"
+				var v6 any = v5
+				_ = v6
+				// let binding "seq__6"
+				tmp7 := lang.Seq(v6)
+				var v8 any = tmp7
+				_ = v8
+				// let binding "first__7"
+				tmp9 := lang.First(v8)
+				var v10 any = tmp9
+				_ = v10
+				// let binding "seq__6"
+				tmp11 := lang.Next(v8)
+				var v12 any = tmp11
+				_ = v12
+				// let binding "c"
+				var v13 any = v10
+				_ = v13
+				// let binding "more"
+				var v14 any = v12
+				_ = v14
+				// let binding "chars"
+				var v15 any = v6
+				_ = v15
+				// let binding "token"
+				var v16 any = ""
+				_ = v16
+				// let binding "quote"
+				var v17 any = nil
+				_ = v17
+				// let binding "escape"
+				var v18 any = false
+				_ = v18
+				// let binding "tokens"
+				var v19 any = closed4
+				_ = v19
+				var tmp20 any
+				{ // let
+					// let binding "G__4"
+					var v21 any = v5
+					_ = v21
+					// let binding "token"
+					var v22 any = v16
+					_ = v22
+					// let binding "quote"
+					var v23 any = v17
+					_ = v23
+					// let binding "escape"
+					var v24 any = v18
+					_ = v24
+					// let binding "tokens"
+					var v25 any = v19
+					_ = v25
+					for {
+						var tmp26 any
+						{ // let
+							// let binding "vec__8"
+							var v27 any = v21
+							_ = v27
+							// let binding "seq__9"
+							tmp28 := lang.Seq(v27)
+							var v29 any = tmp28
+							_ = v29
+							// let binding "first__10"
+							tmp30 := lang.First(v29)
+							var v31 any = tmp30
+							_ = v31
+							// let binding "seq__9"
+							tmp32 := lang.Next(v29)
+							var v33 any = tmp32
+							_ = v33
+							// let binding "c"
+							var v34 any = v31
+							_ = v34
+							// let binding "more"
+							var v35 any = v33
+							_ = v35
+							// let binding "chars"
+							var v36 any = v27
+							_ = v36
+							// let binding "token"
+							var v37 any = v22
+							_ = v37
+							// let binding "quote"
+							var v38 any = v23
+							_ = v38
+							// let binding "escape"
+							var v39 any = v24
+							_ = v39
+							// let binding "tokens"
+							var v40 any = v25
+							_ = v40
+							var tmp41 any
+							tmp42 := lang.IsEmpty(v36)
+							if tmp42 {
+								var tmp43 any
+								tmp44 := lang.Equals(v37, "")
+								if tmp44 {
+									tmp43 = v40
+								} else {
+									tmp45 := lang.ConjAny(v40, v37)
+									tmp43 = tmp45
+								}
+								tmp41 = tmp43
+							} else {
+								var tmp46 any
+								if lang.IsTruthy(v39) {
+									var tmp47 any = v35
+									tmp49 := aotExternalFn34(v37, v34)
+									var tmp48 any = tmp49
+									var tmp50 any = v38
+									var tmp51 any = false
+									var tmp52 any = v40
+									v21 = tmp47
+									v22 = tmp48
+									v23 = tmp50
+									v24 = tmp51
+									v25 = tmp52
+									continue
+								} else {
+									var tmp53 any
+									tmp54 := lang.Equals(v34, lang.NewChar(92))
+									if tmp54 {
+										var tmp55 any = v35
+										var tmp56 any = v37
+										var tmp57 any = v38
+										var tmp58 any = true
+										var tmp59 any = v40
+										v21 = tmp55
+										v22 = tmp56
+										v23 = tmp57
+										v24 = tmp58
+										v25 = tmp59
+										continue
+									} else {
+										var tmp60 any
+										if lang.IsTruthy(v38) {
+											var tmp61 any
+											tmp62 := lang.Equals(v34, v38)
+											if tmp62 {
+												var tmp63 any = v35
+												var tmp64 any = v37
+												var tmp65 any = nil
+												var tmp66 any = false
+												var tmp67 any = v40
+												v21 = tmp63
+												v22 = tmp64
+												v23 = tmp65
+												v24 = tmp66
+												v25 = tmp67
+												continue
+											} else {
+												var tmp68 any = v35
+												tmp70 := aotExternalFn34(v37, v34)
+												var tmp69 any = tmp70
+												var tmp71 any = v38
+												var tmp72 any = false
+												var tmp73 any = v40
+												v21 = tmp68
+												v22 = tmp69
+												v23 = tmp71
+												v24 = tmp72
+												v25 = tmp73
+												continue
+											}
+											tmp60 = tmp61
+										} else {
+											var tmp74 any
+											var tmp75 any
+											{ // let
+												// let binding "or__0__auto__"
+												tmp76 := lang.Equals(v34, lang.NewChar(34))
+												var v77 any = tmp76
+												_ = v77
+												var tmp78 any
+												if lang.IsTruthy(v77) {
+													tmp78 = v77
+												} else {
+													tmp79 := lang.Equals(v34, lang.NewChar(39))
+													tmp78 = tmp79
+												}
+												tmp75 = tmp78
+											} // end let
+											if lang.IsTruthy(tmp75) {
+												var tmp76 any = v35
+												var tmp77 any = v37
+												var tmp78 any = v34
+												var tmp79 any = false
+												var tmp80 any = v40
+												v21 = tmp76
+												v22 = tmp77
+												v23 = tmp78
+												v24 = tmp79
+												v25 = tmp80
+												continue
+											} else {
+												var tmp81 any
+												tmp82 := aotExternalFn35(closed8, v34)
+												if lang.IsTruthy(tmp82) {
+													var tmp83 any = v35
+													var tmp84 any = ""
+													var tmp85 any = nil
+													var tmp86 any = false
+													var tmp88 any
+													tmp89 := lang.Equals(v37, "")
+													if tmp89 {
+														tmp88 = v40
+													} else {
+														tmp90 := lang.ConjAny(v40, v37)
+														tmp88 = tmp90
+													}
+													var tmp87 any = tmp88
+													v21 = tmp83
+													v22 = tmp84
+													v23 = tmp85
+													v24 = tmp86
+													v25 = tmp87
+													continue
+												} else {
+													var tmp91 any = v35
+													tmp93 := aotExternalFn34(v37, v34)
+													var tmp92 any = tmp93
+													var tmp94 any = v38
+													var tmp95 any = false
+													var tmp96 any = v40
+													v21 = tmp91
+													v22 = tmp92
+													v23 = tmp94
+													v24 = tmp95
+													v25 = tmp96
+													continue
+												}
+												tmp74 = tmp81
+											}
+											tmp60 = tmp74
+										}
+										tmp53 = tmp60
+									}
+									tmp46 = tmp53
+								}
+								tmp41 = tmp46
+							}
+							tmp26 = tmp41
+						} // end let
+						tmp20 = tmp26
+						break
+					}
+				} // end let
+				tmp3 = tmp20
+			} // end let
+			return tmp3
+		})
+		aotDirectFn18 = tmp1
+		var_babashka_DOT_process_tokenize = ns.InternWithValue(tmp0, tmp1, true)
+		var_babashka_DOT_process_tokenize.SetMetaLazyMacro(func() lang.IPersistentMap {
+			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(21), kw_column, int(7), kw_end_DASH_line, int(21), kw_end_DASH_column, int(14), kw_arglists, lang.NewList(lang.NewVector(sym_s)), kw_doc, "Tokenize string to list of individual space separated arguments.\n  Single and double quotes group text, and a backslash escapes the next\n  character.", kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
+		}, false)
+	}
+	// parse-args
+	{
+		tmp0 := sym_parse_DASH_args
+		var tmp1 lang.FnFunc1
+		tmp1 = lang.FnFunc1(func(p0 any) any {
+			v2 := p0
+			_ = v2
+			var tmp3 any
+			{ // let
+				// let binding "vec__14"
+				var tmp4 any
+				tmp5 := lang.First(v2)
+				tmp6 := lang.IsMap(tmp5)
+				if tmp6 {
+					tmp7 := lang.First(v2)
+					tmp8 := aotExternalFn27(v2)
+					tmp9 := lang.NewVector(tmp7, tmp8)
+					tmp4 = tmp9
+				} else {
+					tmp10 := lang.NewVector(closed0, v2)
+					tmp4 = tmp10
+				}
+				var v11 any = tmp4
+				_ = v11
+				// let binding "opts"
+				tmp12 := runtime.RT.NthDefault(v11, lang.IntCast(int64(0)), nil)
+				var v13 any = tmp12
+				_ = v13
+				// let binding "args"
+				tmp14 := runtime.RT.NthDefault(v11, lang.IntCast(int64(1)), nil)
+				var v15 any = tmp14
+				_ = v15
+				// let binding "args"
+				var tmp16 any
+				tmp17 := lang.First(v15)
+				tmp18 := aotExternalFn28(tmp17)
+				if lang.IsTruthy(tmp18) {
+					tmp19 := lang.First(v15)
+					tmp20 := aotExternalFn27(v15)
+					tmp21 := aotExternalFn29(tmp19, tmp20)
+					tmp16 = tmp21
+				} else {
+					tmp16 = v15
+				}
+				var v22 any = tmp16
+				_ = v22
+				// let binding "vec__17"
+				var v23 any = v22
+				_ = v23
+				// let binding "seq__18"
+				tmp24 := lang.Seq(v23)
+				var v25 any = tmp24
+				_ = v25
+				// let binding "first__19"
+				tmp26 := lang.First(v25)
+				var v27 any = tmp26
+				_ = v27
+				// let binding "seq__18"
+				tmp28 := lang.Next(v25)
+				var v29 any = tmp28
+				_ = v29
+				// let binding "cmd"
+				var v30 any = v27
+				_ = v30
+				// let binding "more"
+				var v31 any = v29
+				_ = v31
+				// let binding "cmd"
+				var tmp32 any
+				tmp33 := lang.IsString(v30)
+				if tmp33 {
+					var tmp34 any
+					var tmp35 any
+					{ // let
+						// let binding "and__0__auto__"
+						tmp36 := lang.IsEmpty(v31)
+						var v37 any = tmp36
+						_ = v37
+						var tmp38 any
+						if lang.IsTruthy(v37) {
+							tmp39 := aotDirectFn8(v30)
+							tmp38 = tmp39
+						} else {
+							tmp38 = v37
+						}
+						tmp35 = tmp38
+					} // end let
+					if lang.IsTruthy(tmp35) {
+						tmp36 := lang.NewVector(v30)
+						tmp34 = tmp36
+					} else {
+						tmp37 := aotDirectFn18(v30)
+						tmp34 = tmp37
+					}
+					tmp32 = tmp34
+				} else {
+					var tmp38 any
+					tmp39 := lang.Identical(v30, nil)
+					if lang.IsTruthy(tmp39) {
+						tmp38 = closed4
+					} else {
+						tmp40 := lang.NewVector(v30)
+						tmp38 = tmp40
+					}
+					tmp32 = tmp38
+				}
+				var v41 any = tmp32
+				_ = v41
+				// let binding "args"
+				var tmp42 any
+				if runtime.IsDefaultCoreVar(var_clojure_DOT_core_vec) && runtime.IsDefaultCoreVar(var_clojure_DOT_core_map) {
+					tmp43 := checkDerefVar(var_clojure_DOT_core_str)
+					tmp44 := aotExternalFn29(v41, v31)
+					tmp42 = runtime.VectorMap(tmp43, tmp44)
+				} else {
+					tmp45 := checkDerefVar(var_clojure_DOT_core_str)
+					tmp46 := aotExternalFn29(v41, v31)
+					tmp47 := aotExternalFn13(tmp45, tmp46)
+					tmp48 := aotExternalFn31(tmp47)
+					tmp42 = tmp48
+				}
+				var v49 any = tmp42
+				_ = v49
+				var tmp50 any
+				tmp51 := lang.IsEmpty(v49)
+				if tmp51 {
+					tmp52 := aotExternalFn5("No command specified", closed5)
+					panic(tmp52)
+				} else {
+				}
+				_ = tmp50
+				tmp53 := lang.NewVector(v13, v49)
+				tmp3 = tmp53
+			} // end let
+			return tmp3
+		})
+		aotDirectFn12 = tmp1
+		var_babashka_DOT_process_parse_DASH_args = ns.InternWithValue(tmp0, tmp1, true)
+		var_babashka_DOT_process_parse_DASH_args.SetMetaLazyMacro(func() lang.IPersistentMap {
+			return lang.NewMapUniqueKeys(kw_file, "babashka/process.clj", kw_line, int(60), kw_column, int(8), kw_end_DASH_line, int(60), kw_end_DASH_column, int(17), kw_private, true, kw_arglists, lang.NewList(lang.NewVector(sym_args)), kw_doc, "Split the arguments into [opts command-vector]. The first argument may\n  be an option map, and the command may be a vector or a string that is\n  tokenized unless it names an existing file.", kw_ns, lang.FindOrCreateNamespace(sym_babashka_DOT_process))
 		}, false)
 	}
 }
