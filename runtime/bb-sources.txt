@@ -19,6 +19,7 @@ yamlscript/ys.clj
 yamlscript/fs.clj
 yamlscript/io.cljc
 yamlscript/ipc.cljc
+yamlscript/signal.cljc
 yamlscript/pods.clj
 yamlscript/pprint.cljc
 yamlscript/std.cljc

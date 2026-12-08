@@ -32,8 +32,8 @@ fi
 # The standard library namespaces that have a ys.vN.X layer over
 # yamlscript.X (see yamlscript.manifest/layers).
 layers=(
-  clj csv debug dwim ext fs http io ipc json pods pprint std taptest
-  util yaml ys
+  clj csv debug dwim ext fs http io ipc json pods pprint signal std
+  taptest util yaml ys
 )
 
 rm -rf "$build"
@@ -128,6 +128,7 @@ ys_namespaces=(
   yamlscript.fs
   yamlscript.io
   yamlscript.ipc
+  yamlscript.signal
   yamlscript.pods
   yamlscript.pprint
   yamlscript.std
@@ -148,6 +149,7 @@ ys_namespaces+=(
   ys.http
   ys.ipc
   ys.json
+  ys.signal
   ys.std
   ys.dwim
 )
