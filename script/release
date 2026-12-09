@@ -99,6 +99,14 @@ if [[ $current == "$version" ]]; then
   exit 1
 fi
 
+# The generated runtime follows the ys and Glojure versions that makes
+# pins, so a release regenerates it first and commits what changed.
+run make generate
+if [[ ! $dryrun && -n $(git status --porcelain) ]]; then
+  run git add -A
+  run git commit -m "Regenerate the runtime"
+fi
+
 run perl -i -pe "s/^VERSION := .*/VERSION := $version/" Makefile
 
 run make test

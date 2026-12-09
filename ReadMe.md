@@ -81,14 +81,13 @@ Release from a clean `main` branch that contains the current `origin/main`:
 make release VERSION=x.y.z
 ```
 
-The target updates the module `VERSION` in `Makefile`, regenerates and tests
-the runtime, verifies the committed generated files, commits the version
-change, creates the annotated root tag `vx.y.z`, and atomically pushes `main`
-and the tag. `YS-1-VERSION` is the YAMLScript runtime source version
-pinned by makes and is not changed by a module release.
-
-When makes updates `YS-1-VERSION`, generate and test from the published JAR and
-commit the generated files before running `make release`.
+The target regenerates the runtime and commits any generated files that
+changed, updates the module `VERSION` in `Makefile`, tests the runtime,
+verifies the generated files, commits the version change, creates the
+annotated root tag `vx.y.z`, and atomically pushes `main` and the tag.
+`YS-1-VERSION` is the YAMLScript runtime source version pinned by makes and
+is not changed by a module release, but a release picks up a new pin by
+regenerating from its published JAR.
 Keep `ReadMe.md` as the sole readme file to avoid filename collisions in Go
 module archives.
 
