@@ -42,7 +42,7 @@ make check-generated
 Change the upstream YAMLScript sources or the adaptations in `src/` and
 `patches/`, then regenerate instead of editing generated files.
 With `YS_SOURCE` unset, generation downloads the Clojars JAR pinned by
-`YS-VERSION` in `Makefile`.
+`YS-1-VERSION` in the makes `ys-1.mk`.
 To generate and test against an unpublished YAMLScript source tree:
 
 ```bash
@@ -84,11 +84,11 @@ make release VERSION=x.y.z
 The target updates the module `VERSION` in `Makefile`, regenerates and tests
 the runtime, verifies the committed generated files, commits the version
 change, creates the annotated root tag `vx.y.z`, and atomically pushes `main`
-and the tag. `YS-VERSION` is the independently pinned YAMLScript runtime
-source version and is not changed by a module release.
+and the tag. `YS-1-VERSION` is the YAMLScript runtime source version
+pinned by makes and is not changed by a module release.
 
-When updating `YS-VERSION`, generate and test from the published JAR and
-commit the pin and generated files before running `make release`.
+When makes updates `YS-1-VERSION`, generate and test from the published JAR and
+commit the generated files before running `make release`.
 Keep `ReadMe.md` as the sole readme file to avoid filename collisions in Go
 module archives.
 

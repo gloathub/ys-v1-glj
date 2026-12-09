@@ -4,13 +4,12 @@ $(shell [ -d '$M' ] || git clone -q $R '$M')
 
 include $M/init.mk
 
-GLOJURE-VERSION := 0.7.24
 GO-VERSION := 1.24.0
 YS-API := 1
-YS-VERSION := 1.0.0-alpha.1
 VERSION := 0.1.2
 
 include $M/glojure.mk
+include $M/ys-1.mk
 include $M/go.mk
 include $M/perl.mk
 include $M/clean.mk
@@ -23,7 +22,7 @@ generate: $(GLJ) $(GO) $(PERL) $(GLOJURE-SRC)
 	GO='$(abspath $(GO))' \
 	PERL='$(abspath $(PERL))' \
 	YS_API_VERSION='$(YS-API)' \
-	YS_VERSION='$(YS-VERSION)' \
+	YS_VERSION='$(YS-1-VERSION)' \
 	YS_SOURCE='$(YS_SOURCE)' \
 	./script/generate
 
